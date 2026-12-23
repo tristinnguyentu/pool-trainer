@@ -1,8 +1,3 @@
-// Shot audit — port of the manual validation that every shot in SHOTS.js pots
-// its intended target under simulation. Behavior-identical engine, so these
-// assertions describe the SAME outcomes that were validated in the vanilla
-// build; they are not new tolerances or new physics.
-
 import { describe, expect, it } from 'vitest';
 import { computeGuides, simulate } from '../src/engine/physics';
 import { buildScene, SHOTS } from '../src/engine/shots';
@@ -13,13 +8,11 @@ describe('shot audit — every shot in SHOTS pots its intended target', () => {
       const scene = buildScene(shotDef);
       const guides = computeGuides(scene);
       const spec = shotDef.aimSpec;
+      const namedCut = { 'cut-15': 15, 'cut-30': 30, 'cut-45-side': 45, 'cut-60-thin': 60 }[shotDef.id];
+      if (namedCut !== undefined) expect(Math.abs(guides.cutAngleDeg! - namedCut)).toBeLessThanOrEqual(2);
 
-      // No shot may pocket the cue ball.
       expect(guides.pocketed).not.toContain('cue');
 
-      // The target ball must drop in the pocket the shot AIMS at — dropping
-      // anywhere else (e.g. a bank swallowed by the side pocket en route)
-      // means the lesson's geometry is wrong even though a ball went down.
       const dropPocket = (ball: string): string | null => {
         const ev = guides.events.find((e) => e.type === 'pocket' && e.ball === ball);
         return ev && ev.type === 'pocket' ? ev.pocket : null;
@@ -43,10 +36,13 @@ describe('shot audit — every shot in SHOTS pots its intended target', () => {
             (ev) => ev.type === 'ball-ball' && (ev.a === target || ev.b === target),
           );
           expect(hitTarget).toBe(true);
+          const rail = guides.events.findIndex(e => e.type === 'rail' && e.ball === 'cue' && e.rail === spec.rail);
+          const contact = guides.events.findIndex(e => e.type === 'ball-ball' && (e.a === target || e.b === target));
+          expect(rail).toBeGreaterThanOrEqual(0);
+          expect(contact).toBeGreaterThan(rail);
           break;
         }
         case 'angle': {
-          // No target ball to assert against for a raw angle aim spec.
           break;
         }
         default: {
@@ -80,7 +76,7 @@ describe('determinism', () => {
     const scene = buildScene(shotDef!);
 
     const r1 = simulate(scene);
-    const r2 = simulate(scene);
+    const r2 = simulate(buildScene(shotDef!));
 
     expect(r2.duration).toBe(r1.duration);
     expect(r2.frames).toEqual(r1.frames);
@@ -89,7 +85,7 @@ describe('determinism', () => {
 });
 
 describe('stop shot (stun)', () => {
-  it('leaves the cue ball at rest near the contact point', () => {
+  it('a distance-tuned below-centre hit stops near contact', () => {
     const shotDef = SHOTS.find((s) => s.id === 'stop-shot');
     expect(shotDef).toBeTruthy();
     const scene = buildScene(shotDef!);
@@ -104,9 +100,6 @@ describe('stop shot (stun)', () => {
     expect(cueFinal!.pocketed).toBe(false);
 
     const dist = Math.hypot(cueFinal!.x - guides.ghost!.x, cueFinal!.y - guides.ghost!.y);
-    // A true stun shot transfers essentially all forward momentum to the
-    // object ball at the line of centers; only sub-substep numerical creep
-    // should remain.
     expect(dist).toBeLessThan(1.0);
   });
 });

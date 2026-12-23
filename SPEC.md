@@ -5,8 +5,7 @@ from two synchronized angles: a **top-down** table view and a **cue view** (pers
 behind the cue ball, sighting down the shot line).
 
 **Stack:** Vite + React + TypeScript (strict), `<canvas>` for both views. Vitest for tests.
-The engine/renderer contract below is unchanged from the original vanilla build — only the
-file layout and language moved.
+Engine modules share table geometry and typed scene contracts.
 
 ## Stack (Vite/React/TS layout)
 
@@ -16,44 +15,24 @@ file layout and language moved.
   build` / `vite preview` / `vitest run`.
 - `src/engine/types.ts` — shared TS interfaces/types for the data shapes below (`Ball`, `Spin`,
   `Aim`, `AimSpec`, `ShotDef`, `Scene`, `Guides`, `SimEvent`, `SimResult`, `Frame`, `View`).
-- `src/engine/constants.ts`, `src/engine/physics.ts`, `src/engine/shots.ts` — direct, typed ports
-  of the former `js/constants.js` / `js/physics.js` / `js/shots.js`. Same exported names and
-  behavior; import-only rule below still applies (engine modules import from
-  `src/engine/constants.ts` / `src/engine/types.ts` only, no cross-imports between
-  physics/shots).
-- `src/render/topdown.ts`, `src/render/cueview.ts` — typed ports of the former `js/topdown.js` /
-  `js/cueview.js`, rendering against the `View` type from `src/engine/types.ts`.
-- `src/main.tsx` — React entry point (mounts `#root`); the React UI components that replace
-  `js/main.js` + `index.html` + `styles.css` are a separate, later stage.
+- `src/engine/constants.ts` — table, pockets, cushion segments and palette.
+- `src/engine/physics.ts` — aiming and deterministic mechanics.
+- `src/engine/shots.ts` — shot library. Engine modules import constants and types;
+  physics and shots do not import each other.
+- `src/render/topdown.ts`, `src/render/cueview.ts` — canvas renderers.
+- `src/main.tsx` — React entry point; `src/ui/` holds controls, playback and canvas hosts.
 - `tests/shots.test.ts` — Vitest shot audit (every shot in `SHOTS` pots its intended target;
   determinism check; stop-shot check).
 - `src/engine/mirror.ts` — mirror-system walkthrough geometry: `mirrorWalkthrough(scene, guides)`
   returns `MirrorWalkthrough | null` (non-null only for aimSpec kinds `bank`/`kick`): the phantom
   target (the guides' mirror point), the phantom pocket center (banks), the bank/kick point where
   the subject→phantom line crosses the rail line, and the perpendicular rail distance. `View`
-  gains an optional `mirror: { data, step: 1..5 }` field; when set, `renderTopDown` zooms out to
+  has an optional `mirror: { data, step: 1..5 }` field; when set, `renderTopDown` zooms out to
   fit the real table plus the ghosted mirror table folded over the bank rail and draws cumulative
   construction layers per step (1 goal → 2 phantom + equal distances → 3 straight line + bank
   point → 4 folded path + equal-angle arcs → 5 normal aiming guides). Ball dragging is disabled
   while a walkthrough is active. UI: `src/ui/MirrorWalkthroughPanel.tsx` (step dots, captions,
   Back/Next/Exit), tested by `tests/mirror.test.ts`.
-- Legacy `js/`, `styles.css`, and the old static-server `index.html` have been removed now that
-  the Vite/TS build is green; `index.html` at the repo root is now the Vite entry (mounts
-  `/src/main.tsx`).
-
-## Files & ownership (former vanilla layout, superseded by src/ above)
-
-| File | Purpose |
-|---|---|
-| `js/constants.js` | Table geometry, pockets, ball colors, guide colors (ALREADY WRITTEN — read it, import from it, do not modify) |
-| `js/physics.js` | Aiming math + deterministic shot simulation |
-| `js/topdown.js` | Top-down renderer |
-| `js/cueview.js` | Perspective (behind-the-cue-ball) renderer |
-| `js/shots.js` | Shot library (data + teaching content) |
-| `js/main.js`, `index.html`, `styles.css` | UI shell, controls, animation loop, wiring |
-
-Modules may import ONLY from `js/constants.js` (plus `main.js`, which imports everything).
-No cross-imports between physics/topdown/cueview/shots. Implement the APIs below **exactly**.
 
 ## Units & coordinates
 
@@ -67,15 +46,15 @@ No cross-imports between physics/topdown/cueview/shots. Implement the APIs below
 
 ```js
 // A ball
-{ id: 'cue' | '1'..'15', x, y, pocketed: false }
+{ vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, id: 'cue' | '1'..'15', x, y, pocketed: false }
 
-// scene — the single source of truth held by main.js
+// scene — the single source of truth held by the React UI
 scene = {
   balls: [Ball, ...],                    // cue ball always present, id 'cue'
-  shot,                                  // the active ShotDef from shots.js (see below)
+  shot,                                  // the active ShotDef from shots.ts (see below)
   aim: {
     angleOffsetDeg: 0,                   // user nudge, added to the resolved aim angle
-    power: 0.55,                         // 0..1
+    power: 0.55,                         // 0..1, quadratic speed mapping
     spin: { sx: 0, sy: 0 },             // sx: side english, -1(left tip)..+1(right tip)
   },                                     // sy: vertical, -1(draw/bottom)..+1(follow/top)
 }
@@ -104,12 +83,12 @@ scene = {
 
 Pocket ids: `BL BM BR TL TM TR` (bottom-left/middle/right, top-...), see `POCKETS` in constants.
 
-## `js/physics.js` — required exports
+## `src/engine/physics.ts` — required exports
 
 ```js
-export function aimAngle(scene)      // resolveAimAngle(scene.shot.aimSpec, scene.balls)
+export function aimAngle(scene)      // resolveAimAngle(scene.shot.aimSpec, scene.balls, scene.aim.spin, scene.aim.power)
                                      //   + scene.aim.angleOffsetDeg * PI/180
-export function resolveAimAngle(aimSpec, balls)  // -> radians (ignores user offset)
+export function resolveAimAngle(aimSpec, balls, spin?, power = 0.5)  // -> radians (ignores user offset)
 export function ghostBallPos(ball, targetPoint)  // -> {x,y}: ball.pos - 2R * normalize(target - ball.pos)
 export function mirrorPoint(p, rail) // reflect point over rail line ('top'|'bottom'|'left'|'right')
                                      // rail lines are inset by BALL_R: e.g. 'top' is y = TABLE.H - BALL_R
@@ -119,13 +98,19 @@ export function simulate(scene)      // -> { frames, events, duration }
 
 ### Aim resolution
 
-- `pocket`: aim cue center at `ghostBallPos(ball, pocketAimPoint(pocket))`. The pocket aim
-  point is the pocket center pulled 1.0" toward the table center for corner pockets (use the
-  raw center for side pockets).
-- `bank`: mirror the pocket aim point over the rail line, aim the OBJECT ball at that mirror
-  point, i.e. cue aims at `ghostBallPos(ball, mirrored)`.
-- `kick`: mirror the TARGET BALL center over the rail; aim the cue ball straight at the mirror point.
-- `combo`: `g2 = ghostBallPos(second, pocketAimPoint)`, then aim cue at `ghostBallPos(first, g2)`.
+`resolveAimAngle(spec, balls, spin, power)` returns the cue ball's launch direction.
+`aimAngle(scene)` adds the user's nudge. An explicit angle specifies the direction
+in which the cue ball leaves the tip; there is no squirt or swerve with the level cue.
+
+Pocket and combination searches start at ghost-ball geometry; bank and kick searches
+start at the equal-angle mirror line. Short, event-driven simulations solve the signed
+miss at the target plane. Target-path extensions make the numerical residual continuous
+across pocket jaws; every proposed pot is verified with the complete pocket geometry.
+A kick solves for a full contact after the requested rail. An unsuccessful search returns
+the geometric line. Power and spin participate in the search.
+
+`cueSpeedMph(power) = 1 + 17 power²`, clamped to 1–18 mph.
+`powerForMph(mph)` is the clamped inverse. One mph is 17.6 inches per second.
 
 ### Guides
 
@@ -134,9 +119,11 @@ computeGuides(scene) -> {
   aimAngle,                    // final radians incl. user offset
   ghost: {x,y} | null,         // ghost-ball center at predicted first cue->ball contact (from sim)
   firstContactBall: id | null,
-  cutAngleDeg: number | null,  // angle between cue travel dir and object-ball departure dir
+  cutAngleDeg: number | null,  // cue travel direction versus contact normal
   fraction: number | null,     // hit fullness = 1 - sin(cut), clamp 0..1
   paths: { [ballId]: [{x,y}, ...] },  // predicted polylines (from an internal sim run), only balls that moved
+  aimOffMirrorDeg: number | null, // signed solved line minus mirror line, CCW positive
+  reboundOffMirrorDeg: number | null, // settled outgoing incidence minus incoming incidence
   bankGuide: { mirror: {x,y}, rail } | null,  // only for kind 'bank'/'kick': the mirror construction point
   pocketed: [ballId, ...],     // balls predicted to drop
   events: [...],               // same shape as simulate() events
@@ -146,58 +133,62 @@ computeGuides(scene) -> {
 Implement by running the simulation internally (record polyline points every frame, and exact
 contact info analytically at the moment of first cue-ball/object-ball collision).
 
-### Simulation model (deterministic, keep it exactly this)
+### Simulation model
 
-- Substep `dt = 1/240 s`; record a frame every 1/60 s: `{ t, balls: [{id,x,y,pocketed}] }`.
-  Stop when all balls have speed 0 or `t > 12 s`.
-- Launch speed: `v0 = 30 + 170 * power` in/s along the aim angle.
-- Rolling friction: decelerate each moving ball 15 in/s² opposite velocity; snap to 0 below 1 in/s.
-- **Pockets first (swept)**: each substep, capture if the SEGMENT the ball traveled passes within
-  `p.r` of a pocket center (point-sampling tunnels at speed) → `pocketed = true`, remove from play.
-  Check before rail reflection.
-- **Rails**: if the center crosses `x < R`, `x > W-R`, `y < R`, `y > H-R` → reflect, EXCEPT while the
-  ball is inside a pocket mouth (within `p.r + BALL_R` of a pocket center) — the cushion physically
-  ends at the jaws, so mouth crossings pass through toward capture. Backstop: penetrating a full
-  ball radius past the rail line without capture reflects anyway (jaw rattle). Normal component:
-  `vn_out = -0.75 * vn_in`. Tangential: base retention 0.75 (angle-true; see spin below). A bounce
-  never increases total speed — outgoing speed is clamped to incoming speed.
-- **Ball–ball collision** (equal mass): contact is detected by exact time of impact — endpoint
-  overlap is rewound to first touch, and pairs whose relative motion crosses the 2R circle
-  entirely INSIDE a substep (razor-thin cuts at speed) are caught by a swept test from the
-  substep's start positions. At contact the object ball takes the full normal component along the
-  line of centers `n̂`; the striker keeps the tangential component. Only collisions where the CUE
-  BALL is the striker (faster of the pair) get the throw treatment below; everything else is plain.
-- **Throw** (cue striking an object ball): rotate the object ball's departure direction by
-  `throwDeg = clamp(4.5 * (vt/|v|) * (1 - 0.3*|sy|) + 3.0 * (w/30), -6, 6)` degrees, where `vt` is
-  the signed tangential component of cue velocity at contact (positive along `rot90ccw(n̂)`), `w`
-  is the CURRENT (decayed) side spin, and the rotation is CCW-positive. Guides report the cut
-  angle and fullness from the CONTACT geometry (line of centers vs. cue travel), not the
-  post-throw departure. Spin inputs are clamped to [-1, 1] before use.
-- **Vertical spin (follow/draw), cue ball only**: after the cue ball's FIRST object-ball contact,
-  apply acceleration `a = sy * 95 in/s²` along the cue ball's **pre-impact direction** for 0.55 s
-  (then stop applying). sy > 0 (follow) pushes it forward through the tangent line; sy < 0 (draw)
-  pulls it back. With sy = 0 (stun) it stays on the tangent line. A dead-straight full hit with
-  sy=0 must leave the cue ball (near) stopped. If the cue ball bounces off a rail while the
-  window is active, the acceleration direction MIRRORS with the bounce (otherwise the fixed-frame
-  force pins the ball against the cushion in a micro-bounce loop).
-- **Side spin (english), cue ball only**: track scalar spin `w`, init `w = sx * 30` (rad/s,
-  CCW-from-above positive for right english), exponential decay `w *= exp(-dt/2.0)`.
-  On each cue-ball rail bounce: with `n̂` = inward rail normal and `t̂ = rot90ccw(n̂)`,
-  let `vt = dot(v, t̂)`, `slip = vt - w * BALL_R * 3`; then `vt_out = vt - 0.25 * slip`
-  (blends rebound toward the spin: running vs. reverse english; `1 - 0.25` matches the 0.75 base
-  retention so spinless rebounds stay angle-true), then `w *= 0.6`, and the never-gain-speed
-  clamp above applies. (No masse/swerve on open cloth — acceptable simplification.)
-- Events array: `{t, type:'ball-ball', a, b}`, `{t, type:'rail', ball, rail}`,
-  `{t, type:'pocket', ball, pocket}`.
+All mechanics use inches, seconds, radians and equal ball masses. Balls carry `vx`, `vy`
+and three spin components `wx`, `wy`, `wz`. Scene position inputs may omit these fields;
+recorded frames include them. Simulation is pure and deterministic, with a 40-second cap,
+60 Hz playback frames, and exact integration between motion transitions and impacts.
 
-Everything must be pure/deterministic (no Date/random).
+- Gravity is 386.1 in/s². Cloth sliding friction is 0.2, rolling friction is 0.01,
+  and vertical-axis spin decays at 10 rad/s².
+- Cloth contact slip is `(vx - R wy, vy + R wx)`. Sliding acceleration is
+  `-mu_s g unit(slip)`; angular acceleration is `(5 ay/(2R), -5 ax/(2R), 0)`.
+  Slip direction is fixed and its magnitude falls at `7 mu_s g / 2`. Integration splits
+  exactly at natural roll, with no slip reversal. Rolling deceleration is `mu_r g`;
+  rolling spin stays consistent with velocity until rest. Every ball uses these rules.
+- Tip offsets describe a disk of recommended radius `R/2`. Each axis produces spin ratio
+  `wR/v = 1.25 offset`; `sy = 0.8` launches natural roll. Inputs are clamped to the disk.
+  The horizontal spin vector is perpendicular to travel; positive `sx` gives positive `wz`.
+- Ball-ball normal restitution is 0.95. Tangential contact speed includes both balls'
+  three-dimensional spin. Friction is `0.009951 + 0.108 exp(-1.088 speed)` with speed in m/s.
+  Tangential impulse is limited by both Coulomb friction and `slip/7`, preventing slip
+  reversal. Equal opposite linear impulses and their torques act on both balls. Vertical
+  friction changes horizontal spin; vertical translation and hop are omitted.
+- Cushion impulses use Han 2005 with contact height `1.27R`, restitution 0.78 and friction
+  0.20. Nose segments, jaw endpoints and pocket facings all use the same spin-aware law.
+  These constants fit the reference's travel figures within the published parameter ranges.
+  Rebounds depend on the arriving spin and velocity; they are not constrained to mirror angles.
+- Each motion phase has constant planar acceleration. Ball-pair and jaw-point impact times
+  are roots of the relative quadratic trajectory's squared distance; cushion-segment and
+  shelf crossings are quadratic roots. All contacts are processed in time order. Playback
+  frames sample these trajectories, so grazing contacts cannot tunnel between frames.
+- Corner mouths are 4.5 inches between jaws; side mouths are 5.06 inches. Corner facings are
+  142 degrees and side facings 104 degrees. A ball drops when its centre crosses the shelf
+  line, 1.6 inches behind a corner mouth or 0.2 behind a side mouth. Balls can strike a jaw
+  or facing and rattle back onto the cloth. There is no circular capture region.
+- Simulation ends when every unpocketed ball's translation and spin stop, or at the cap.
+  A centre hit acquires roll on cloth, so straight stop shots require stun at contact.
+- Events are `{t,type:'ball-ball',a,b}`, `{t,type:'rail',ball,rail}` and
+  `{t,type:'pocket',ball,pocket}`. Contact events also expose `energyBefore` and `energyAfter`
+  in equal-mass units, including rotational energy.
+
+### Mirror lessons
+
+`mirrorWalkthrough` is pure equal-angle geometry. The mirror is a starting line, with
+real cushions returning a ball at about the same angle. `aimOffMirrorDeg` measures the
+signed correction to the cue launch line for kicks and the object's departure line for
+banks. `reboundOffMirrorDeg` compares the first cushion's incoming incidence to its
+outgoing incidence after regaining roll, without intervening contacts. Positive means
+longer than mirror. The figure identifies this as output from this app's model; table
+cushions differ, so players must find their own correction.
 
 ## Renderer contract (both views)
 
 ```js
-// topdown.js
+// topdown.ts
 export function renderTopDown(ctx, view)
-// cueview.js
+// cueview.ts
 export function renderCueView(ctx, view)
 
 view = {
@@ -210,7 +201,7 @@ view = {
 }
 ```
 
-Renderers must not mutate the view. `ctx` comes pre-scaled (main.js does
+Renderers must not mutate the view. `ctx` comes pre-scaled (the canvas host does
 `canvas.width = cssW*dpr; ctx.setTransform(dpr,0,0,dpr,0,0)`), so draw using cssW/cssH.
 Clear/paint your full canvas each call. Use colors from `constants.js` (`FELT`, `BALL_COLORS`,
 `GUIDES`) so both views look consistent.
@@ -218,7 +209,7 @@ Clear/paint your full canvas each call. Use colors from `constants.js` (`FELT`, 
 ### Top-down view
 
 - Fit the table (plus wood rails ~ 5% margin) into cssW×cssH, centered, preserving aspect.
-- Draw: wood frame, cushions, felt, sight diamonds, 6 pockets, balls (solids filled, 9–15 with a
+- Draw: wood frame, cushions outside the playing surface, felt, sight diamonds, 6 pockets, balls (solids filled, 9–15 with a
   white stripe band, small number label; cue ball white with a subtle spin-dot showing sx/sy offset).
 - Guides when `showGuides && !animating`:
   - cue aim line from cue ball to `guides.ghost` (white, dashed),
@@ -227,6 +218,10 @@ Clear/paint your full canvas each call. Use colors from `constants.js` (`FELT`, 
   - tangent line hint: short line through ghost perpendicular to line of centers (`GUIDES.tangent`),
   - bank/kick construction: dashed line to `guides.bankGuide.mirror` + a small marker (in `GUIDES.bank`).
 - During animation, draw balls at `view.balls`, no guides, but leave faint trails (optional).
+
+Cushion noses bound the full 100 × 50 inch playing surface. Sights sit 3.69 inches
+behind each nose, with three on each end rail. Pocket openings use the physics jaws and
+facings. A frozen ball is visible touching the nose. Hit-testing uses the render transform.
 
 ### Cue view (perspective)
 
@@ -241,7 +236,7 @@ Full 3D pinhole projection (world → camera → screen), camera:
   circles: screen radius = `f * BALL_R / dist`, radial-gradient shading, number/stripe hint,
   ghost ball as a dashed outline circle (this makes the overlap/fullness visually obvious).
 - Cue stick when `!animating`: a tapered wooden line entering from the bottom of the screen toward
-  the cue ball, its tip offset from ball center by `(sx * 0.62 * r_screen, -sy * 0.62 * r_screen)`
+  the cue ball, its tip offset from ball center by `(sx * 0.5 * r_screen, -sy * 0.5 * r_screen)`
   — i.e. the tip visually shows the english contact point. Small chalk-blue tip.
 - The view is interactive, not just a picture. `cueViewProjection(camera, cssW, cssH, zoom)` exports
   the pointer-facing inverse of the render camera — `ballAt` (table → screen + on-screen radius) and
@@ -259,7 +254,7 @@ Full 3D pinhole projection (world → camera → screen), camera:
 - During animation, hide stick/ghost/aim line and re-render balls each frame (camera stays fixed
   at the pre-shot position).
 
-## `js/shots.js`
+## `src/engine/shots.ts`
 
 ```js
 export const SHOTS = [ShotDef, ...]   // ~20 shots, ordered by category then difficulty
@@ -285,13 +280,13 @@ about that), all coordinates within `[BALL_R, TABLE.W-BALL_R] × [BALL_R, TABLE.
 two balls overlapping. Prefer cut angles ≤ 60°, bank entry angles ≤ 45°. Write descriptions/tips
 like a good instructor: what to look at, how to aim it, the classic miss.
 
-## `index.html` / `styles.css` / `js/main.js`
+## UI and playback
 
 - Layout: header bar (app name + current shot name/difficulty); left sidebar listing shots grouped
   by category (click to load; active state); center column with BOTH canvases — top-down on top,
   cue view below (each keeps a sensible aspect, together filling the column); right panel with:
   - Play / Reset buttons (space = play/replay, R = reset),
-  - power slider (0–100%),
+  - power slider (0–100%) with a plain power word and cue-ball mph,
   - spin widget: a drawn cue-ball face (canvas or div) where clicking/dragging sets (sx, sy);
     show the contact dot; double-click to re-center,
   - aim nudge slider ±8° (arrow keys ← → nudge 0.25°) + a small readout + "re-center" button,
@@ -299,9 +294,9 @@ like a good instructor: what to look at, how to aim it, the classic miss.
   - shot info card: description, tips list, difficulty pips,
   - live readout of predicted outcome from guides (e.g. "3 ball → top-right pocket ✓" when
     guides.pocketed includes the target, else "misses — adjust aim").
-- main.js owns `scene`, recomputes `computeGuides` on ANY input change (cheap enough), and renders
+- The React UI owns `scene`, recomputes `computeGuides` on ANY input change (cheap enough), and renders
   both views. Animation: on Play run `simulate(scene)` once, then play frames against
-  `requestAnimationFrame` wall-clock (0.5×/1× speed select), passing frame balls into `view.balls`;
+  `requestAnimationFrame` wall-clock (0.5×/1×/2× speed select), passing frame balls into `view.balls`;
   when done leave the final positions until Reset.
 - Ball dragging on the top-down canvas in practice: pointer-down hit-test (in table coords),
   drag cue/object balls to new legal positions, guides update live. Cursor feedback.
@@ -319,7 +314,7 @@ survive a 320px-wide screen and a fingertip. Breakpoints live in
 
 | Mode | Matches | Layout |
 |---|---|---|
-| wide | > 1099px | sidebar ǀ views ǀ right panel (the original three columns) |
+| wide | > 1099px | sidebar ǀ views ǀ right panel (three columns) |
 | medium | ≤ 1099px | views ǀ right panel; sidebar becomes an off-canvas drawer |
 | compact | ≤ 859px, or ≤ 1099px and ≤ 560px tall | single column: views above, docked transport below, controls in a collapsible sheet |
 | rail | compact and landscape | dock moves to a right-hand rail, the two views sit side by side |
@@ -335,7 +330,7 @@ survive a 320px-wide screen and a fingertip. Breakpoints live in
   the action bar*, not one behind the other: a single toggle labelled with whichever half you
   opened last leaves the other with no entry point on screen, so a phone reading "Aim & spin"
   gives no sign the lesson text exists. A tap shows that half; tapping the half already showing
-  closes the sheet, which is how the pair still works as the open/close toggle it replaced. The
+  closes the sheet, which is how the pair still works as an open/close toggle. The
   open sheet names itself in its header and offers Done. Choosing a shot from the library opens
   it on Lesson, since picking a lesson is a request to be taught it; the desktop panel stacks
   both because it has the room. Lesson gets a taller sheet, bounded by `calc(100dvh - 385px)` so

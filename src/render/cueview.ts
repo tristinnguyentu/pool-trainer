@@ -1,13 +1,13 @@
 // Cue view — true pinhole-projected 3D perspective from behind the cue ball,
 // sighting down the aim line. Imports from ../engine/constants.ts and ../engine/types.ts.
 
-import { TABLE, BALL_R, POCKETS, BALL_COLORS, isStripe, FELT, GUIDES, POCKET_MOUTH_VISUAL } from '../engine/constants';
+import { TABLE, BALL_R, POCKETS, BALL_COLORS, isStripe, FELT, GUIDES, CUSHIONS, SIGHT_OFFSET } from '../engine/constants';
 import { railLine } from '../engine/mirror';
 import type { AimSpec, Ball, CueCamera, Guides, RailName, Spin, Vec2, View } from '../engine/types';
 
 const FOV_RAD = (40 * Math.PI) / 180;
 const NEAR_Z = 0.5;
-const RAIL_H = 1.4; // cushion height, inches
+const RAIL_H = 1.27 * BALL_R;
 const RAIL_W = 4.5; // wood rail width beyond the cloth edge, inches
 
 // ---------- small vec3 helpers ----------
@@ -190,63 +190,32 @@ function fillWorldQuad(ctx: CanvasRenderingContext2D, cam: Camera, cssW: number,
 }
 
 function drawRails(ctx: CanvasRenderingContext2D, cam: Camera, cssW: number, cssH: number): void {
-  const W = TABLE.W;
-  const H = TABLE.H;
-  const topColor = FELT.cushion;
-  const innerColor = FELT.clothDark;
-
-  // bottom rail (y = 0 side)
-  fillWorldQuad(ctx, cam, cssW, cssH, [
-    { x: 0, y: -RAIL_W, z: RAIL_H }, { x: W, y: -RAIL_W, z: RAIL_H },
-    { x: W, y: 0, z: RAIL_H }, { x: 0, y: 0, z: RAIL_H },
-  ], topColor);
-  fillWorldQuad(ctx, cam, cssW, cssH, [
-    { x: 0, y: 0, z: RAIL_H }, { x: W, y: 0, z: RAIL_H },
-    { x: W, y: 0, z: 0 }, { x: 0, y: 0, z: 0 },
-  ], innerColor);
-
-  // top rail (y = H side)
-  fillWorldQuad(ctx, cam, cssW, cssH, [
-    { x: 0, y: H, z: RAIL_H }, { x: W, y: H, z: RAIL_H },
-    { x: W, y: H + RAIL_W, z: RAIL_H }, { x: 0, y: H + RAIL_W, z: RAIL_H },
-  ], topColor);
-  fillWorldQuad(ctx, cam, cssW, cssH, [
-    { x: 0, y: H, z: 0 }, { x: W, y: H, z: 0 },
-    { x: W, y: H, z: RAIL_H }, { x: 0, y: H, z: RAIL_H },
-  ], innerColor);
-
-  // left rail (x = 0 side)
-  fillWorldQuad(ctx, cam, cssW, cssH, [
-    { x: -RAIL_W, y: 0, z: RAIL_H }, { x: 0, y: 0, z: RAIL_H },
-    { x: 0, y: H, z: RAIL_H }, { x: -RAIL_W, y: H, z: RAIL_H },
-  ], topColor);
-  fillWorldQuad(ctx, cam, cssW, cssH, [
-    { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: RAIL_H },
-    { x: 0, y: H, z: RAIL_H }, { x: 0, y: H, z: 0 },
-  ], innerColor);
-
-  // right rail (x = W side)
-  fillWorldQuad(ctx, cam, cssW, cssH, [
-    { x: W, y: 0, z: RAIL_H }, { x: W + RAIL_W, y: 0, z: RAIL_H },
-    { x: W + RAIL_W, y: H, z: RAIL_H }, { x: W, y: H, z: RAIL_H },
-  ], topColor);
-  fillWorldQuad(ctx, cam, cssW, cssH, [
-    { x: W, y: 0, z: 0 }, { x: W, y: 0, z: RAIL_H },
-    { x: W, y: H, z: RAIL_H }, { x: W, y: H, z: 0 },
-  ], innerColor);
+  for (const [x0,y0,x1,y1] of [[-RAIL_W,-RAIL_W,100+RAIL_W,0],
+    [-RAIL_W,50,100+RAIL_W,50+RAIL_W],[-RAIL_W,0,0,50],[100,0,100+RAIL_W,50]]) {
+    fillWorldQuad(ctx,cam,cssW,cssH,[{x:x0,y:y0,z:RAIL_H},{x:x1,y:y0,z:RAIL_H},
+      {x:x1,y:y1,z:RAIL_H},{x:x0,y:y1,z:RAIL_H}],FELT.wood);
+  }
+  for (const {a,b,inward:n} of CUSHIONS) {
+    fillWorldQuad(ctx,cam,cssW,cssH,[{...a,z:RAIL_H},{...b,z:RAIL_H},
+      {x:b.x-n.x*2.1,y:b.y-n.y*2.1,z:RAIL_H},
+      {x:a.x-n.x*2.1,y:a.y-n.y*2.1,z:RAIL_H}],FELT.cushion);
+    fillWorldQuad(ctx,cam,cssW,cssH,[{...a,z:0},{...b,z:0},
+      {...b,z:RAIL_H},{...a,z:RAIL_H}],FELT.clothDark);
+  }
+  const sights: Vec2[]=[];
+  for (const x of [12.5,25,37.5,62.5,75,87.5])
+    sights.push({x,y:-SIGHT_OFFSET},{x,y:50+SIGHT_OFFSET});
+  for (const y of [12.5,25,37.5])
+    sights.push({x:-SIGHT_OFFSET,y},{x:100+SIGHT_OFFSET,y});
+  for (const {x,y} of sights) fillWorldQuad(ctx,cam,cssW,cssH,
+    [{x:x-.4,y,z:RAIL_H+.01},{x,y:y+.4,z:RAIL_H+.01},
+      {x:x+.4,y,z:RAIL_H+.01},{x,y:y-.4,z:RAIL_H+.01}],FELT.diamond);
 }
 
 function drawPockets(ctx: CanvasRenderingContext2D, cam: Camera, cssW: number, cssH: number): void {
   for (const p of POCKETS) {
-    const world: Vec3 = { x: p.x, y: p.y, z: 0.03 };
-    const c = toCam(world, cam);
-    if (c.z < NEAR_Z) continue;
-    const proj = projectCam(c, cam, cssW, cssH);
-    const r = Math.max(1, (cam.f * p.r * POCKET_MOUTH_VISUAL) / c.z);
-    ctx.fillStyle = FELT.pocket;
-    ctx.beginPath();
-    ctx.ellipse(proj.x, proj.y, r, r * 0.85, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const polygon=[p.jaws[0],p.jaws[1],p.back[1],p.back[0]];
+    fillWorldQuad(ctx,cam,cssW,cssH,polygon.map(point=>({...point,z:RAIL_H+.02})),FELT.pocket);
   }
 }
 
@@ -505,8 +474,8 @@ function drawGhost(ctx: CanvasRenderingContext2D, info: BallScreenInfo | null, a
 function drawCueStick(ctx: CanvasRenderingContext2D, ballInfo: BallScreenInfo, spin: Spin | null | undefined, cssW: number, cssH: number): void {
   const sx = spin ? spin.sx || 0 : 0;
   const sy = spin ? spin.sy || 0 : 0;
-  const tipX = ballInfo.sx + sx * 0.62 * ballInfo.r;
-  const tipY = ballInfo.sy - sy * 0.62 * ballInfo.r;
+  const tipX = ballInfo.sx + sx * 0.5 * ballInfo.r;
+  const tipY = ballInfo.sy - sy * 0.5 * ballInfo.r;
 
   const baseX = cssW / 2 + (tipX - cssW / 2) * 0.25;
   const baseY = cssH + 24;

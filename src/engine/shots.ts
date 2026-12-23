@@ -28,12 +28,12 @@ export const SHOTS: ShotDef[] = [
         'spin error gets exaggerated.',
     ],
     balls: [
-      { id: 'cue', x: 35.46, y: 23.69 },
+      { id: 'cue', x: 35.42571090, y: 23.58486613 },
       { id: '1', x: 62, y: 14 },
     ],
     aimSpec: { kind: 'pocket', ball: '1', pocket: 'BR' },
-    spin: { sx: 0, sy: 0 },
-    power: 0.45,
+    spin: { sx: 0, sy: -0.63 },
+    power: 0.485071250073,
   },
   {
     id: 'follow-shot',
@@ -55,12 +55,12 @@ export const SHOTS: ShotDef[] = [
       'Feel cue: a true follow shot leaves the tip feeling like it "chases" the cue ball down the table.',
     ],
     balls: [
-      { id: 'cue', x: 35.46, y: 26.31 },
+      { id: 'cue', x: 35.42571090, y: 26.41513387 },
       { id: '2', x: 62, y: 36 },
     ],
     aimSpec: { kind: 'pocket', ball: '2', pocket: 'TR' },
     spin: { sx: 0, sy: 0.6 },
-    power: 0.5,
+    power: 0.342997170285,
   },
   {
     id: 'draw-shot',
@@ -82,12 +82,12 @@ export const SHOTS: ShotDef[] = [
         'not just tap it.',
     ],
     balls: [
-      { id: 'cue', x: 64.54, y: 23.69 },
+      { id: 'cue', x: 64.57428910, y: 23.58486613 },
       { id: '3', x: 38, y: 14 },
     ],
     aimSpec: { kind: 'pocket', ball: '3', pocket: 'BL' },
-    spin: { sx: 0, sy: -0.6 },
-    power: 0.55,
+    spin: { sx: 0, sy: -0.75 },
+    power: 0.542326144547,
   },
 
   // ============================================================
@@ -117,7 +117,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '4', pocket: 'TR' },
     spin: { sx: 0, sy: 0 },
-    power: 0.45,
+    power: 0.342997170285,
   },
   {
     id: 'cut-30',
@@ -142,7 +142,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '5', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
-    power: 0.5,
+    power: 0.383482494424,
   },
   {
     id: 'cut-45-side',
@@ -170,7 +170,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '6', pocket: 'TM' },
     spin: { sx: 0, sy: 0 },
-    power: 0.45,
+    power: 0.297044262893,
   },
   {
     id: 'cut-60-thin',
@@ -197,7 +197,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '7', pocket: 'TL' },
     spin: { sx: 0, sy: 0 },
-    power: 0.55,
+    power: 0.542326144547,
   },
 
   // ============================================================
@@ -231,7 +231,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '8', pocket: 'BR' },
     spin: { sx: 0.45, sy: 0 },
-    power: 0.42,
+    power: 0.383482494424,
   },
   {
     id: 'inside-english-cut',
@@ -258,7 +258,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '9', pocket: 'TR' },
     spin: { sx: 0.45, sy: 0 },
-    power: 0.47,
+    power: 0.383482494424,
   },
   {
     id: 'draw-position',
@@ -283,8 +283,8 @@ export const SHOTS: ShotDef[] = [
       { id: '10', x: 30, y: 12 },
     ],
     aimSpec: { kind: 'pocket', ball: '10', pocket: 'BL' },
-    spin: { sx: 0, sy: -0.5 },
-    power: 0.4,
+    spin: { sx: 0, sy: -0.75 },
+    power: 0.542326144547,
   },
   {
     id: 'force-follow',
@@ -311,7 +311,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '11', pocket: 'TR' },
     spin: { sx: 0, sy: 0.85 },
-    power: 0.75,
+    power: 0.641688947920,
   },
   {
     id: 'stun-run-through',
@@ -337,8 +337,8 @@ export const SHOTS: ShotDef[] = [
       { id: '12', x: 58, y: 18 },
     ],
     aimSpec: { kind: 'pocket', ball: '12', pocket: 'BR' },
-    spin: { sx: 0, sy: 0 },
-    power: 0.55,
+    spin: { sx: 0, sy: -0.43 },
+    power: 0.542326144547,
   },
 
   // ============================================================
@@ -368,7 +368,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'bank', ball: '13', rail: 'bottom', pocket: 'TM' },
     spin: { sx: 0, sy: 0 },
-    power: 0.55,
+    power: 0.485071250073,
   },
   {
     id: 'bank-cross-corner',
@@ -394,7 +394,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'bank', ball: '14', rail: 'top', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
-    power: 0.5,
+    power: 0.514495755428,
   },
   {
     id: 'bank-long-rail',
@@ -418,8 +418,8 @@ export const SHOTS: ShotDef[] = [
       { id: '15', x: 14, y: 30 },
     ],
     aimSpec: { kind: 'bank', ball: '15', rail: 'left', pocket: 'BR' },
-    spin: { sx: 0, sy: 0 },
-    power: 0.5,
+    spin: { sx: 0, sy: -0.7 },
+    power: 0.542326144547,
   },
   {
     id: 'bank-running-english',
@@ -448,8 +448,8 @@ export const SHOTS: ShotDef[] = [
       { id: '1', x: 70, y: 14 },
     ],
     aimSpec: { kind: 'bank', ball: '1', rail: 'bottom', pocket: 'TL' },
-    spin: { sx: 0.5, sy: 0 },
-    power: 0.55,
+    spin: { sx: -0.5, sy: 0 },
+    power: 0.568796458995,
   },
 
   // ============================================================
@@ -479,7 +479,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'kick', ball: '2', rail: 'bottom' },
     spin: { sx: 0, sy: 0 },
-    power: 0.6,
+    power: 0.453742606487,
   },
   {
     id: 'kick-opposite-end',
@@ -504,7 +504,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'kick', ball: '3', rail: 'top' },
     spin: { sx: 0, sy: 0 },
-    power: 0.78,
+    power: 0.542326144547,
   },
 
   // ============================================================
@@ -536,7 +536,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'combo', first: '4', second: '12', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
-    power: 0.55,
+    power: 0.453742606487,
   },
   {
     id: 'carom-tangent',
@@ -565,8 +565,8 @@ export const SHOTS: ShotDef[] = [
       { id: '13', x: 59.43, y: 14.46 },
     ],
     aimSpec: { kind: 'pocket', ball: '5', pocket: 'TR' },
-    spin: { sx: 0, sy: 0 },
-    power: 0.5,
+    spin: { sx: 0, sy: -0.55 },
+    power: 0.514495755428,
   },
   {
     id: 'frozen-rail',
@@ -593,7 +593,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '6', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
-    power: 0.45,
+    power: 0.383482494424,
   },
 ];
 
