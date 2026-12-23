@@ -527,7 +527,7 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'to roll. Try the same cut both ways and mark where the cue ball finishes.',
       },
     ],
-    relatedShotIds: ['stun-run-through', 'stop-shot', 'cut-30', 'force-follow', 'draw-position', 'carom-tangent'],
+    relatedShotIds: ['stun-run-through', 'rolling-30', 'stop-shot', 'cut-30', 'force-follow', 'draw-position', 'carom-tangent'],
   },
 
   // ============================================================
@@ -804,8 +804,8 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
       {
         kind: 'p',
         text:
-          'Read “Where the cue ball goes” and learn the 90° and 30° rules. Then play the Stun and ' +
-          'the Tangent Line lesson. From here on, call the cue ball’s path before every shot.',
+          'Read “Where the cue ball goes” and learn the 90° and 30° rules. Then play Stun and the ' +
+          'Tangent Line and The 30° Rule from the same setup. From here on, call the cue ball’s path before every shot.',
       },
       { kind: 'h', text: '6. English' },
       {

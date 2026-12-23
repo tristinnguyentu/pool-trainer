@@ -11,6 +11,11 @@ export interface Ball {
   x: number;
   y: number;
   pocketed: boolean;
+  vx?: number;
+  vy?: number;
+  wx?: number;
+  wy?: number;
+  wz?: number;
 }
 
 /** A ball position only (no pocketed flag) — used in ShotDef.balls. */
@@ -62,8 +67,8 @@ export interface Scene {
 }
 
 export type SimEvent =
-  | { t: number; type: 'ball-ball'; a: string; b: string }
-  | { t: number; type: 'rail'; ball: string; rail: RailName }
+  | { t: number; type: 'ball-ball'; a: string; b: string; energyBefore?: number; energyAfter?: number }
+  | { t: number; type: 'rail'; ball: string; rail: RailName; energyBefore?: number; energyAfter?: number }
   | { t: number; type: 'pocket'; ball: string; pocket: string };
 
 export interface Frame {
@@ -89,6 +94,8 @@ export interface Guides {
   cutAngleDeg: number | null;
   fraction: number | null; // hit fullness = 1 - sin(cut), clamped 0..1
   paths: Record<string, Vec2[]>;
+  aimOffMirrorDeg: number | null;
+  reboundOffMirrorDeg: number | null;
   bankGuide: BankGuide | null; // only for kind 'bank'/'kick'
   pocketed: string[];
   events: SimEvent[];

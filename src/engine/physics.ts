@@ -1,739 +1,418 @@
-// Aiming math + deterministic shot simulation.
-// Imports ONLY from ./constants.ts. Pure & deterministic (no Date.now/Math.random).
-
-import { TABLE, BALL_R, POCKETS, clamp, clamp01, pocketAimPoint, reflectOverRail } from './constants';
+import { BALL_R as R, CUSHIONS, POCKETS, clamp, clamp01, pocketAimPoint, pocketById, reflectOverRail } from './constants';
 import type { AimSpec, Ball, Frame, Guides, RailName, Scene, SimEvent, SimResult, Spin, Vec2 } from './types';
 
-const DT = 1 / 240;
-const FRAME_DT = 1 / 60;
-const MAX_T = 12;
-const FRICTION = 15; // in/s^2
-const STOP_SPEED = 1; // in/s snap threshold
-const LAUNCH_BASE = 30;
-const LAUNCH_SCALE = 170;
-const RAIL_NORMAL_RESTITUTION = 0.75;
-// Derived, not free: spinless rebounds must be angle-true (retention equals
-// restitution) or the mirror-system bank/kick aiming silently breaks, and the
-// spin blend must complement retention exactly.
-const RAIL_TANGENT_RETENTION = RAIL_NORMAL_RESTITUTION;
-const SPIN_DECAY_TAU = 2.0;
-const SPIN_RAIL_BLEND = 1 - RAIL_TANGENT_RETENTION;
-const SPIN_W_MAX = 30; // side-spin scalar at |sx| = 1, rad/s
-// English's effective surface speed at the cushion is w * BALL_R * this
-// factor. >1 exaggerates the effect for teaching visibility, but the rail
-// bounce also clamps outgoing speed to incoming speed, so spin can redirect
-// the ball without ever adding energy.
-const SPIN_SURFACE_FACTOR = 3;
-const SPIN_RAIL_DECAY = 0.6;
-const FOLLOW_DRAW_ACCEL = 95; // in/s^2
-const FOLLOW_DRAW_WINDOW = 0.55; // s
-const THROW_BASE_DEG = 4.5;
-const THROW_SPIN_DEG = 3.0;
-const THROW_CLAMP_DEG = 6;
+const G = 386.1;
+const SLIDE = 0.2 * G;
+const ROLL = 0.01 * G;
+const MAX_T = 40;
+export const CUSHION_RESTITUTION = 0.78;
+export const CUSHION_FRICTION = 0.2;
+const EPS = 1e-8;
 
-// ---------- small vector helpers ----------
-
-function vecLen(x: number, y: number): number {
-  return Math.hypot(x, y);
-}
-
-function normalizeVec(x: number, y: number): Vec2 {
-  const len = vecLen(x, y);
-  if (len < 1e-9) return { x: 1, y: 0 };
-  return { x: x / len, y: y / len };
-}
-
-function findBall<T extends { id: string }>(balls: T[] | null | undefined, id: string): T | null {
-  if (!Array.isArray(balls)) return null;
-  return balls.find((b) => b.id === id) || null;
-}
-
-function angleBetweenPoints(from: Vec2, to: Vec2): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  if (vecLen(dx, dy) < 1e-9) return 0;
-  return Math.atan2(dy, dx);
-}
-
-// ---------- exported aiming API ----------
-
-export function ghostBallPos(ball: Vec2 | null | undefined, targetPoint: Vec2 | null | undefined): Vec2 {
-  if (!ball) return { x: 0, y: 0 };
-  if (!targetPoint) return { x: ball.x, y: ball.y };
-  const dx = targetPoint.x - ball.x;
-  const dy = targetPoint.y - ball.y;
-  const len = vecLen(dx, dy);
-  if (len < 1e-9) return { x: ball.x, y: ball.y };
-  const nx = dx / len;
-  const ny = dy / len;
-  return { x: ball.x - 2 * BALL_R * nx, y: ball.y - 2 * BALL_R * ny };
-}
-
-export function mirrorPoint(p: Vec2 | null | undefined, rail: RailName): Vec2 {
-  if (!p) return { x: 0, y: 0 };
-  return reflectOverRail(p, rail);
-}
-
-// The sim's collision-induced throw approximation, shared by the simulation
-// and the aiming compensation so the two can never drift apart.
-// sinCut: signed tangential fraction of cue velocity at contact;
-// sideSpinUnit: current side spin as a fraction of max (w / SPIN_W_MAX).
-function throwDegrees(sinCut: number, sideSpinUnit: number, sy: number): number {
-  const deg = THROW_BASE_DEG * sinCut * (1 - 0.3 * Math.abs(clamp(sy, -1, 1))) + THROW_SPIN_DEG * sideSpinUnit;
-  return clamp(deg, -THROW_CLAMP_DEG, THROW_CLAMP_DEG);
-}
-
-// Ghost-ball aim at `target`, corrected for the throw the simulation will
-// apply at contact (same formula as runSim). We want the object ball to
-// DEPART toward the target after throw rotates it, so pick the line of
-// centers n̂ = rotate(desired, -throw) and iterate: throw depends on the cut
-// angle, which depends on the aim, which depends on the throw. Converges in
-// a couple of rounds.
-function compensatedGhost(cue: Vec2, ball: Vec2, target: Vec2, spin: Spin | null | undefined): Vec2 {
-  const sx = clamp(spin && typeof spin.sx === 'number' ? spin.sx : 0, -1, 1);
-  const sy = clamp(spin && typeof spin.sy === 'number' ? spin.sy : 0, -1, 1);
-  const d = normalizeVec(target.x - ball.x, target.y - ball.y);
-  let u = d;
-  for (let i = 0; i < 3; i++) {
-    const ghost = { x: ball.x - 2 * BALL_R * u.x, y: ball.y - 2 * BALL_R * u.y };
-    const v = normalizeVec(ghost.x - cue.x, ghost.y - cue.y);
-    const vt = v.x * -u.y + v.y * u.x; // dot(v̂, rot90ccw(n̂)) = signed sin(cut)
-    const throwDeg = throwDegrees(vt, sx, sy);
-    const r = (-throwDeg * Math.PI) / 180;
-    u = { x: d.x * Math.cos(r) - d.y * Math.sin(r), y: d.x * Math.sin(r) + d.y * Math.cos(r) };
-  }
-  // The cue ball can only occupy the rail-inset box, so the reachable ghost
-  // points are ball - 2R*u with u inside per-axis bounds. For a ball near a
-  // cushion asked to travel through it (frozen-rail toward a far pocket) the
-  // desired u is infeasible; clamp the DEPARTURE DIRECTION into the feasible
-  // half-plane and renormalize. Clamping the ghost point coordinate-wise
-  // instead can flip the contact to the wrong side of the ball and send it
-  // the opposite way.
-  const uxMax = (ball.x - BALL_R) / (2 * BALL_R);
-  const uxMin = (ball.x - (TABLE.W - BALL_R)) / (2 * BALL_R);
-  const uyMax = (ball.y - BALL_R) / (2 * BALL_R);
-  const uyMin = (ball.y - (TABLE.H - BALL_R)) / (2 * BALL_R);
-  const inBounds = (x: number, y: number) =>
-    x >= uxMin - 1e-9 && x <= uxMax + 1e-9 && y >= uyMin - 1e-9 && y <= uyMax + 1e-9;
-
-  if (!inBounds(u.x, u.y)) {
-    // Enumerate the feasible arc's boundary directions (each binding cap with
-    // the remaining unit length on the other axis, plus the axis units) and
-    // take the one closest to the desired departure. This handles corner
-    // balls where BOTH caps bind — a coordinate-wise clamp there collapses
-    // to zero and any naive fallback aims through a cushion.
-    const candidates: Vec2[] = [];
-    const consider = (x: number, y: number) => {
-      if (inBounds(x, y)) candidates.push({ x, y });
-    };
-    for (const cap of [uxMin, uxMax]) {
-      if (Math.abs(cap) <= 1) {
-        const rest = Math.sqrt(Math.max(0, 1 - cap * cap));
-        consider(cap, rest);
-        consider(cap, -rest);
-      }
-    }
-    for (const cap of [uyMin, uyMax]) {
-      if (Math.abs(cap) <= 1) {
-        const rest = Math.sqrt(Math.max(0, 1 - cap * cap));
-        consider(rest, cap);
-        consider(-rest, cap);
-      }
-    }
-    consider(1, 0);
-    consider(-1, 0);
-    consider(0, 1);
-    consider(0, -1);
-
-    let best: Vec2 | null = null;
-    let bestDot = -Infinity;
-    for (const c of candidates) {
-      const dp = c.x * u.x + c.y * u.y;
-      if (dp > bestDot) {
-        bestDot = dp;
-        best = c;
-      }
-    }
-    // at least the away-from-rail axis directions are always feasible, but
-    // keep a defined fallback regardless
-    u = best ?? d;
-  }
-  return { x: ball.x - 2 * BALL_R * u.x, y: ball.y - 2 * BALL_R * u.y };
-}
-
-export function resolveAimAngle(
-  aimSpec: AimSpec | null | undefined,
-  balls: Ball[],
-  spin?: Spin,
-): number {
-  if (!aimSpec) return 0;
-  const cue = findBall(balls, 'cue');
-  if (!cue) return 0;
-
-  try {
-    switch (aimSpec.kind) {
-      case 'angle': {
-        return typeof aimSpec.angle === 'number' ? aimSpec.angle : 0;
-      }
-      case 'pocket': {
-        const ball = findBall(balls, aimSpec.ball);
-        if (!ball) return 0;
-        const aim = pocketAimPoint(aimSpec.pocket);
-        if (!aim) return 0;
-        const ghost = compensatedGhost(cue, ball, aim, spin);
-        return angleBetweenPoints(cue, ghost);
-      }
-      case 'bank': {
-        const ball = findBall(balls, aimSpec.ball);
-        if (!ball) return 0;
-        const aim = pocketAimPoint(aimSpec.pocket);
-        if (!aim) return 0;
-        const mirrored = mirrorPoint(aim, aimSpec.rail);
-        const ghost = compensatedGhost(cue, ball, mirrored, spin);
-        return angleBetweenPoints(cue, ghost);
-      }
-      case 'kick': {
-        const target = findBall(balls, aimSpec.ball);
-        if (!target) return 0;
-        const mirrored = mirrorPoint({ x: target.x, y: target.y }, aimSpec.rail);
-        return angleBetweenPoints(cue, mirrored);
-      }
-      case 'combo': {
-        const first = findBall(balls, aimSpec.first);
-        const second = findBall(balls, aimSpec.second);
-        if (!first || !second) return 0;
-        const aim = pocketAimPoint(aimSpec.pocket);
-        if (!aim) return 0;
-        // first->second contact is a plain (throw-free) collision in the sim,
-        // so only the cue->first leg needs compensation.
-        const g2 = ghostBallPos(second, aim);
-        const ghost = compensatedGhost(cue, first, g2, spin);
-        return angleBetweenPoints(cue, ghost);
-      }
-      default:
-        return 0;
-    }
-  } catch {
-    return 0;
-  }
-}
-
-export function aimAngle(scene: Scene | null | undefined): number {
-  if (!scene || !scene.shot) return 0;
-  const spin = (scene.aim && scene.aim.spin) || undefined;
-  const base = resolveAimAngle(scene.shot.aimSpec, scene.balls, spin);
-  const offsetDeg =
-    scene.aim && typeof scene.aim.angleOffsetDeg === 'number' ? scene.aim.angleOffsetDeg : 0;
-  return base + (offsetDeg * Math.PI) / 180;
-}
-
-// ---------- simulation core ----------
-
-interface SimBall {
-  id: string;
-  x: number;
-  y: number;
+export interface MovingBall extends Ball {
   vx: number;
   vy: number;
-  pocketed: boolean;
-  px?: number; // position at the start of the current substep (for swept pocket capture)
-  py?: number;
+  wx: number;
+  wy: number;
+  wz: number;
 }
 
-function snapshotBall(b: SimBall): Ball {
-  return { id: b.id, x: b.x, y: b.y, pocketed: b.pocketed };
+export function cueSpeedMph(power: number): number { return 1 + 17 * clamp01(power) ** 2; }
+export function powerForMph(mph: number): number { return Math.sqrt(clamp01((mph - 1) / 17)); }
+
+function unit(x: number, y: number): Vec2 {
+  const d = Math.hypot(x, y);
+  return d > EPS ? { x: x / d, y: y / d } : { x: 1, y: 0 };
+}
+function angle(a: Vec2, b: Vec2): number { return Math.atan2(b.y - a.y, b.x - a.x); }
+function wrap(a: number): number { return Math.atan2(Math.sin(a), Math.cos(a)); }
+function find(balls: Ball[], id: string) { return balls.find(b => b.id === id && !b.pocketed); }
+export function ghostBallPos(ball: Vec2 | null | undefined, target: Vec2 | null | undefined): Vec2 {
+  if (!ball) return { x: 0, y: 0 };
+  if (!target) return { ...ball };
+  const u = unit(target.x - ball.x, target.y - ball.y);
+  return { x: ball.x - 2 * R * u.x, y: ball.y - 2 * R * u.y };
+}
+export function mirrorPoint(p: Vec2 | null | undefined, rail: RailName): Vec2 {
+  return p ? reflectOverRail(p, rail) : { x: 0, y: 0 };
 }
 
-// Swept capture: pocket the ball if the segment it traveled this substep
-// passes within the capture radius, not just if it ENDS inside it.
-function findPocketAlongPath(b: SimBall) {
-  const ax = b.px ?? b.x;
-  const ay = b.py ?? b.y;
-  for (const p of POCKETS) {
-    const abx = b.x - ax;
-    const aby = b.y - ay;
-    const len2 = abx * abx + aby * aby;
-    let s = 0;
-    if (len2 > 1e-12) {
-      s = clamp(((p.x - ax) * abx + (p.y - ay) * aby) / len2, 0, 1);
+interface Motion { ax: number; ay: number; awx: number; awy: number; end: number; rolling: boolean }
+function motion(b: MovingBall): Motion {
+  const ux = b.vx - R * b.wy, uy = b.vy + R * b.wx;
+  const slip = Math.hypot(ux, uy), speed = Math.hypot(b.vx, b.vy);
+  if (slip > 1e-7) {
+    const ax = -SLIDE * ux / slip, ay = -SLIDE * uy / slip;
+    return { ax, ay, awx: 2.5 * ay / R, awy: -2.5 * ax / R,
+      end: slip / (3.5 * SLIDE), rolling: false };
+  }
+  if (speed > EPS) {
+    const ax = -ROLL * b.vx / speed, ay = -ROLL * b.vy / speed;
+    return { ax, ay, awx: -ay / R, awy: ax / R, end: speed / ROLL, rolling: true };
+  }
+  return { ax: 0, ay: 0, awx: 0, awy: 0, end: Infinity, rolling: true };
+}
+function advance(b: MovingBall, m: Motion, dt: number) {
+  b.x += b.vx * dt + m.ax * dt * dt / 2;
+  b.y += b.vy * dt + m.ay * dt * dt / 2;
+  b.vx += m.ax * dt; b.vy += m.ay * dt;
+  b.wx += m.awx * dt; b.wy += m.awy * dt;
+  b.wz = Math.sign(b.wz) * Math.max(0, Math.abs(b.wz) - 10 * dt);
+  if (dt >= m.end - 1e-10) {
+    if (m.rolling) b.vx = b.vy = b.wx = b.wy = 0;
+    else { b.wx = -b.vy / R; b.wy = b.vx / R; }
+  }
+}
+export function advanceCloth(ball: MovingBall, seconds: number): void {
+  let remaining = seconds;
+  while (remaining > EPS) {
+    const m = motion(ball), dt = Math.min(remaining, m.end);
+    advance(ball, m, dt); remaining -= dt;
+  }
+}
+export function kineticEnergy(b: MovingBall): number {
+  return (b.vx ** 2 + b.vy ** 2) / 2 + R * R / 5 * (b.wx ** 2 + b.wy ** 2 + b.wz ** 2);
+}
+export function resolveBallContact(a: MovingBall, b: MovingBall): void {
+  const n = unit(b.x - a.x, b.y - a.y), tx = -n.y, ty = n.x;
+  const vn = (a.vx - b.vx) * n.x + (a.vy - b.vy) * n.y;
+  if (vn <= 0) return;
+  const jn = 1.95 * vn / 2;
+  const ut = (a.vx - b.vx) * tx + (a.vy - b.vy) * ty + R * (a.wz + b.wz);
+  const uz = R * ((a.wx + b.wx) * n.y - (a.wy + b.wy) * n.x);
+  const slip = Math.hypot(ut, uz);
+  const mu = 0.009951 + 0.108 * Math.exp(-1.088 * slip * 0.0254);
+  const jt = slip > EPS ? Math.min(mu * jn, slip / 7) / slip : 0;
+  const ft = jt * ut, fz = jt * uz;
+  a.vx -= jn * n.x + ft * tx; a.vy -= jn * n.y + ft * ty;
+  b.vx += jn * n.x + ft * tx; b.vy += jn * n.y + ft * ty;
+  for (const ball of [a, b]) {
+    ball.wx -= 2.5 / R * n.y * fz;
+    ball.wy += 2.5 / R * n.x * fz;
+    ball.wz -= 2.5 / R * ft;
+  }
+}
+export function resolveCushion(b: MovingBall, inward: Vec2,
+  restitution = CUSHION_RESTITUTION, friction = CUSHION_FRICTION): void {
+  // Han 2005, raised contact.
+  const nx = -inward.x, ny = -inward.y, tx = -ny, ty = nx;
+  let vx = b.vx * nx + b.vy * ny, vy = b.vx * tx + b.vy * ty;
+  if (vx <= 0) return;
+  let wx = b.wx * nx + b.wy * ny, wy = b.wx * tx + b.wy * ty, wz = b.wz;
+  const s = 0.27, c = Math.sqrt(1 - s * s);
+  const sx = vx * s + R * wy, sy = -vy - R * wz * c + R * wx * s;
+  const slip = Math.hypot(sx, sy), pn = (1 + restitution) * vx * c;
+  const k = slip > EPS ? Math.min(1 / 3.5, friction * pn / slip) : 0;
+  const px = sx * k, py = sy * k;
+  const ix = -px * s - pn * c, iz = px * c - pn * s;
+  vx += ix; vy += py;
+  wx -= 2.5 / R * py * s;
+  wy += 2.5 / R * (ix * s - iz * c);
+  wz += 2.5 / R * py * c;
+  b.vx = vx * nx + vy * tx; b.vy = vx * ny + vy * ty;
+  b.wx = wx * nx + wy * tx; b.wy = wx * ny + wy * ty; b.wz = wz;
+}
+
+function value(p: number[], x: number): number {
+  let y = 0; for (let i = p.length - 1; i >= 0; i--) y = y * x + p[i]; return y;
+}
+function roots(p: number[], end: number): number[] {
+  while (p.length > 1 && Math.abs(p[p.length - 1]) < 1e-13) p.pop();
+  if (p.length === 1) return [];
+  if (p.length === 2) { const t = -p[0] / p[1]; return t >= -EPS && t <= end + EPS ? [Math.max(0, t)] : []; }
+  if (p.length === 3) {
+    const [c, b, a] = p, disc = b * b - 4 * a * c;
+    if (disc < 0) return [];
+    const q = -0.5 * (b + (b >= 0 ? 1 : -1) * Math.sqrt(disc));
+    return [q / a, q ? c / q : -b / (2 * a)].filter(t => t >= -EPS && t <= end + EPS)
+      .map(t => Math.max(0, t)).sort((a, b) => a - b);
+  }
+  const turns = roots(p.slice(1).map((v, i) => v * (i + 1)), end);
+  const bounds = [0, ...turns, end], found: number[] = [];
+  for (let i = 1; i < bounds.length; i++) {
+    let lo = bounds[i - 1], hi = bounds[i], a = value(p, lo), b = value(p, hi);
+    if (Math.abs(a) < 1e-9) found.push(lo);
+    if (a * b >= 0) continue;
+    for (let j = 0; j < 42; j++) {
+      const mid = (lo + hi) / 2, v = value(p, mid);
+      if (a * v <= 0) { hi = mid; b = v; } else { lo = mid; a = v; }
     }
-    const cx = ax + abx * s;
-    const cy = ay + aby * s;
-    if (vecLen(cx - p.x, cy - p.y) <= p.r) return p;
+    found.push((lo + hi) / 2);
   }
-  return null;
+  return found;
+}
+function circleTimes(x: number, y: number, vx: number, vy: number, ax: number, ay: number,
+  radius: number, end: number): number[] {
+  return roots([x*x + y*y - radius*radius, 2*(x*vx+y*vy), vx*vx+vy*vy+x*ax+y*ay,
+    vx*ax+vy*ay, (ax*ax+ay*ay)/4], end).filter(t =>
+    (x+vx*t+ax*t*t/2)*(vx+ax*t)+(y+vy*t+ay*t*t/2)*(vy+ay*t) < -1e-7);
+}
+function position(b: MovingBall, m: Motion, t: number): Vec2 {
+  return { x: b.x + b.vx*t + m.ax*t*t/2, y: b.y + b.vy*t + m.ay*t*t/2 };
 }
 
-// `skipSnap` is used while an external force (follow/draw acceleration) is
-// actively driving the ball this substep: rolling friction still bleeds
-// speed, but we don't snap sub-threshold speeds to zero, or the friction
-// snap would cancel the small per-substep acceleration before it can ever
-// build up momentum.
-function applyFriction(b: SimBall, dt: number, skipSnap: boolean): void {
-  const speed = vecLen(b.vx, b.vy);
-  if (speed <= 0) return;
-  let newSpeed = speed - FRICTION * dt;
-  if (newSpeed <= 0) {
-    newSpeed = 0;
-  } else if (!skipSnap && newSpeed < STOP_SPEED) {
-    newSpeed = 0;
-  }
-  if (newSpeed <= 0) {
-    b.vx = 0;
-    b.vy = 0;
-  } else {
-    const scale = newSpeed / speed;
-    b.vx *= scale;
-    b.vy *= scale;
-  }
-}
-
-interface Contact {
-  ghost: Vec2;
-  firstContactBall: string;
-  cutAngleDeg: number;
-  fraction: number;
-}
-
-interface RunSimResult {
-  frames: Frame[];
-  events: SimEvent[];
-  duration: number;
-  contact: Contact | null;
-  launchAngle: number;
-}
-
-// Runs the full deterministic simulation once. Returns frames/events/duration
-// plus analytic contact info captured at the cue ball's first ball-ball hit.
-function runSim(scene: Scene | null | undefined): RunSimResult {
-  const power = clamp01(scene && scene.aim && typeof scene.aim.power === 'number' ? scene.aim.power : 0.5);
-  const spin = (scene && scene.aim && scene.aim.spin) || ({} as Partial<Spin>);
-  // Spin inputs are tip positions on the unit circle; out-of-range values
-  // would flip the throw sign and pump unbounded energy into the follow/draw
-  // window, so clamp defensively (the UI already enforces the unit circle).
-  const sx = Math.max(-1, Math.min(1, typeof spin.sx === 'number' ? spin.sx : 0));
-  const sy = Math.max(-1, Math.min(1, typeof spin.sy === 'number' ? spin.sy : 0));
-  const angle = aimAngle(scene);
-
-  const srcBalls: Ball[] = scene && Array.isArray(scene.balls) ? scene.balls : [];
-  const balls: SimBall[] = srcBalls.map((b) => ({
-    id: b.id,
-    x: b.x,
-    y: b.y,
-    vx: 0,
-    vy: 0,
-    pocketed: !!b.pocketed,
+interface Contact { ghost: Vec2; firstContactBall: string; cutAngleDeg: number; fraction: number }
+interface Gate { ball: string; point: Vec2; direction: Vec2; rail?: RailName; kick?: boolean; pot?: string; verify?: boolean }
+interface Run extends SimResult { contact: Contact | null; residual: number; departures: Record<string, number>; rebounds: Record<string, number> }
+interface Hit { t: number; kind: 'ball' | 'rail' | 'pocket' | 'gate'; i: number; j?: number;
+  inward?: Vec2; rail?: RailName; pocket?: string }
+function run(balls0: Ball[], launch: number, power: number, spin: Spin, record: boolean, gate?: Gate): Run {
+  const balls: MovingBall[] = balls0.filter(b => !(gate?.kick && !gate.verify && b.id === gate.ball)).map(b => ({
+    ...b, vx: b.vx ?? 0, vy: b.vy ?? 0, wx: b.wx ?? 0, wy: b.wy ?? 0, wz: b.wz ?? 0,
   }));
-
-  const events: SimEvent[] = [];
-  const frames: Frame[] = [];
-  frames.push({ t: 0, balls: balls.map(snapshotBall) });
-
-  const cue = findBall(balls, 'cue');
-  if (!cue || cue.pocketed) {
-    return { frames, events, duration: 0, contact: null, launchAngle: angle };
+  const cue = find(balls, 'cue') as MovingBall | undefined;
+  if (cue) {
+    const v = cueSpeedMph(power) * 17.6;
+    const magnitude = Math.max(1, Math.hypot(clamp(spin.sx,-1,1), clamp(spin.sy,-1,1)));
+    const sx = clamp(spin.sx,-1,1) / magnitude, sy = clamp(spin.sy,-1,1) / magnitude;
+    cue.vx = Math.cos(launch)*v; cue.vy = Math.sin(launch)*v;
+    cue.wx = -cue.vy * 1.25*sy/R; cue.wy = cue.vx * 1.25*sy/R; cue.wz = 1.25*sx*v/R;
   }
-
-  const v0 = LAUNCH_BASE + LAUNCH_SCALE * power;
-  cue.vx = v0 * Math.cos(angle);
-  cue.vy = v0 * Math.sin(angle);
-
-  let w = sx * SPIN_W_MAX; // side-spin scalar, cue ball only
-  let firstContactTime: number | null = null;
-  let firstContactDir: Vec2 | null = null;
-  let contact: Contact | null = null;
-
-  function applyRailBounce(b: SimBall, n: Vec2): void {
-    const tx = -n.y;
-    const ty = n.x;
-    const vn = b.vx * n.x + b.vy * n.y;
-    const vt = b.vx * tx + b.vy * ty;
-    const inSpeed = vecLen(b.vx, b.vy);
-    const vnOut = -RAIL_NORMAL_RESTITUTION * vn;
-    let vtOut: number;
-    if (b.id === 'cue') {
-      const slip = vt - w * BALL_R * SPIN_SURFACE_FACTOR;
-      vtOut = vt - SPIN_RAIL_BLEND * slip;
-      w *= SPIN_RAIL_DECAY;
-      // A cushion contact breaks the follow/draw "grip" continuity along the
-      // old line: mirror the acceleration direction with the bounce, so the
-      // window keeps pushing the ball along its post-rebound roll instead of
-      // pinning it against the rail in a micro-bounce loop.
-      if (firstContactDir) {
-        const dn = firstContactDir.x * n.x + firstContactDir.y * n.y;
-        firstContactDir = { x: firstContactDir.x - 2 * dn * n.x, y: firstContactDir.y - 2 * dn * n.y };
-      }
-    } else {
-      vtOut = RAIL_TANGENT_RETENTION * vt;
+  const frames: Frame[] = [], events: SimEvent[] = [];
+  const snapshot = (t: number) => { if (record) frames.push({ t, balls: balls.map(b => ({ ...b })) }); };
+  let t = 0, frame = 1, contact: Contact | null = null, residual = NaN;
+  const departures: Record<string, number>={}, rebounds: Record<string, number>={};
+  let metRail = !gate?.rail, targetMoving = false;
+  snapshot(0);
+  for (let iteration = 0; iteration < 30000 && t < MAX_T - EPS; iteration++) {
+    const motions = balls.map(b => motion(b));
+    if (balls.every(b => b.pocketed || (Math.hypot(b.vx,b.vy,b.wx,b.wy,b.wz) < EPS))) break;
+    let dt = MAX_T - t;
+    for (let i=0;i<balls.length;i++) if (!balls[i].pocketed) {
+      dt = Math.min(dt, motions[i].end);
+      if (Math.hypot(balls[i].vx,balls[i].vy,balls[i].wx,balls[i].wy)<EPS && Math.abs(balls[i].wz)>EPS)
+        dt=Math.min(dt,Math.abs(balls[i].wz)/10);
     }
-    b.vx = vnOut * n.x + vtOut * tx;
-    b.vy = vnOut * n.y + vtOut * ty;
-    // A cushion can redirect the ball (english converts some spin to sideways
-    // motion) but must never make it faster than it arrived — without this
-    // clamp a slow ball with heavy english gains energy off the rail.
-    const outSpeed = vecLen(b.vx, b.vy);
-    if (outSpeed > inSpeed && outSpeed > 1e-9) {
-      const s = inSpeed / outSpeed;
-      b.vx *= s;
-      b.vy *= s;
-    }
-  }
-
-  // The cushion physically ends at a pocket mouth: while a ball is within a
-  // pocket's approach zone it may cross the rail line un-reflected (that is
-  // how it enters the jaws). If it penetrates a full ball radius past the
-  // rail line without being captured, it "rattles" off the jaw and reflects
-  // after all — the backstop that keeps near-miss balls on the table.
-  function inPocketMouth(b: SimBall): boolean {
-    for (const p of POCKETS) {
-      if (vecLen(b.x - p.x, b.y - p.y) <= p.r + BALL_R) return true;
-    }
-    return false;
-  }
-
-  function reflectRailFor(b: SimBall): RailName[] {
-    const hits: RailName[] = [];
-    const R = BALL_R;
-    const mouth = inPocketMouth(b);
-    if (b.x < R && (!mouth || b.x < 0)) {
-      b.x = R + (R - b.x) * RAIL_NORMAL_RESTITUTION;
-      applyRailBounce(b, { x: 1, y: 0 });
-      hits.push('left');
-    } else if (b.x > TABLE.W - R && (!mouth || b.x > TABLE.W)) {
-      b.x = TABLE.W - R - (b.x - (TABLE.W - R)) * RAIL_NORMAL_RESTITUTION;
-      applyRailBounce(b, { x: -1, y: 0 });
-      hits.push('right');
-    }
-    if (b.y < R && (!mouth || b.y < 0)) {
-      b.y = R + (R - b.y) * RAIL_NORMAL_RESTITUTION;
-      applyRailBounce(b, { x: 0, y: 1 });
-      hits.push('bottom');
-    } else if (b.y > TABLE.H - R && (!mouth || b.y > TABLE.H)) {
-      b.y = TABLE.H - R - (b.y - (TABLE.H - R)) * RAIL_NORMAL_RESTITUTION;
-      applyRailBounce(b, { x: 0, y: -1 });
-      hits.push('top');
-    }
-    return hits;
-  }
-
-  let t = 0;
-  let frameIndex = 1; // frame 0 already pushed at t=0
-
-  while (t <= MAX_T) {
-    t += DT;
-
-    // side-spin decay (cue only)
-    if (!cue.pocketed) w *= Math.exp(-DT / SPIN_DECAY_TAU);
-
-    // follow/draw acceleration window (cue only, after first contact)
-    const cueAccelActive =
-      firstContactTime !== null && !cue.pocketed && t - firstContactTime <= FOLLOW_DRAW_WINDOW && sy !== 0;
-    if (cueAccelActive && firstContactDir) {
-      const a = sy * FOLLOW_DRAW_ACCEL;
-      cue.vx += a * DT * firstContactDir.x;
-      cue.vy += a * DT * firstContactDir.y;
-    }
-
-    // friction
-    for (const b of balls) {
+    let hit: Hit | null = null;
+    const offer = (h: Hit) => { if (h.t <= dt + 1e-10 && (!hit || h.t < hit.t - 1e-10)) hit = h; };
+    for (let i=0;i<balls.length;i++) {
+      const b=balls[i], m=motions[i];
       if (b.pocketed) continue;
-      applyFriction(b, DT, b === cue && cueAccelActive);
-    }
-
-    // integrate (remembering where each ball started the substep, so pocket
-    // capture can sweep the whole travel segment instead of point-sampling —
-    // at full speed a ball moves most of a radius per substep and a discrete
-    // sample can skip a capture circle the path actually crossed)
-    for (const b of balls) {
-      if (!b.pocketed) {
-        b.px = b.x;
-        b.py = b.y;
-        b.x += b.vx * DT;
-        b.y += b.vy * DT;
+      for (let j=i+1;j<balls.length;j++) {
+        const other=balls[j], om=motions[j];
+        if (other.pocketed) continue;
+        const times=circleTimes(b.x-other.x,b.y-other.y,b.vx-other.vx,b.vy-other.vy,m.ax-om.ax,m.ay-om.ay,2*R,dt);
+        if (times.length) offer({ t:times[0],kind:'ball',i,j });
       }
-    }
-
-    // pockets first (swept)
-    for (const b of balls) {
-      if (b.pocketed) continue;
-      const p = findPocketAlongPath(b);
-      if (p) {
-        b.pocketed = true;
-        b.vx = 0;
-        b.vy = 0;
-        events.push({ t, type: 'pocket', ball: b.id, pocket: p.id });
-      }
-    }
-
-    // rails
-    for (const b of balls) {
-      if (b.pocketed) continue;
-      const hits = reflectRailFor(b);
-      for (const railName of hits) {
-        events.push({ t, type: 'rail', ball: b.id, rail: railName });
-      }
-    }
-
-    // ball-ball collisions
-    for (let i = 0; i < balls.length; i++) {
-      for (let j = i + 1; j < balls.length; j++) {
-        const a = balls[i];
-        const b = balls[j];
-        if (a.pocketed || b.pocketed) continue;
-        let dx = b.x - a.x;
-        let dy = b.y - a.y;
-        let dist = vecLen(dx, dy);
-        const endTouching = dist > 0 && dist <= 2 * BALL_R;
-
-        // Contact detection is exact-time-of-impact based. Two cases:
-        //  - the balls overlap at the end of the substep: rewind to the
-        //    instant they first touched (the overlap-detected line of centers
-        //    can be several degrees off the true contact normal at speed);
-        //  - the balls do NOT overlap at the end, but their relative motion
-        //    crossed the 2R circle entirely INSIDE the substep (razor-thin
-        //    cuts at high speed) — without a swept test these graze contacts
-        //    tunnel straight through.
-        let rewoundTau = 0;
-        if (endTouching) {
-          let nxT = dx / dist;
-          let nyT = dy / dist;
-          const closing = (a.vx - b.vx) * nxT + (a.vy - b.vy) * nyT;
-          if (closing <= 1e-9) continue;
-          const qx = a.x - b.x;
-          const qy = a.y - b.y;
-          const rx = a.vx - b.vx;
-          const ry = a.vy - b.vy;
-          const A = rx * rx + ry * ry;
-          const B = -2 * (qx * rx + qy * ry);
-          const C = qx * qx + qy * qy - 4 * BALL_R * BALL_R;
-          if (A > 1e-12) {
-            const disc = B * B - 4 * A * C;
-            if (disc > 0) {
-              const tau = clamp((-B + Math.sqrt(disc)) / (2 * A), 0, DT);
-              a.x -= a.vx * tau;
-              a.y -= a.vy * tau;
-              b.x -= b.vx * tau;
-              b.y -= b.vy * tau;
-              rewoundTau = tau; // re-advanced with post-collision velocities below
-            }
-          }
-        } else {
-          // swept test from start-of-substep positions with current velocities
-          const q0x = (a.px ?? a.x) - (b.px ?? b.x);
-          const q0y = (a.py ?? a.y) - (b.py ?? b.y);
-          const rx = a.vx - b.vx;
-          const ry = a.vy - b.vy;
-          const A = rx * rx + ry * ry;
-          if (A <= 1e-12) continue;
-          const B = 2 * (q0x * rx + q0y * ry);
-          const C = q0x * q0x + q0y * q0y - 4 * BALL_R * BALL_R;
-          const disc = B * B - 4 * A * C;
-          if (disc <= 0) continue;
-          const sqrtDisc = Math.sqrt(disc);
-          const s1 = (-B - sqrtDisc) / (2 * A); // first touch
-          const s2 = (-B + sqrtDisc) / (2 * A); // separation
-          if (s1 > DT || s2 < 0) continue; // crossing not inside this substep
-          const sStar = clamp(s1, 0, DT);
-          // must be approaching at the contact instant
-          const relAtX = q0x + rx * sStar;
-          const relAtY = q0y + ry * sStar;
-          if (relAtX * rx + relAtY * ry >= 0) continue;
-          a.x = (a.px ?? a.x) + a.vx * sStar;
-          a.y = (a.py ?? a.y) + a.vy * sStar;
-          b.x = (b.px ?? b.x) + b.vx * sStar;
-          b.y = (b.py ?? b.y) + b.vy * sStar;
-          rewoundTau = DT - sStar;
+      const freeTarget=gate && !gate.verify && metRail && b.id===(gate.kick?'cue':gate.ball);
+      for (const segment of freeTarget ? [] : CUSHIONS) {
+        const { a, b: end, inward: n, rail } = segment;
+        const dx=end.x-a.x, dy=end.y-a.y, length=Math.hypot(dx,dy);
+        const dist=(b.x-a.x)*n.x+(b.y-a.y)*n.y;
+        const vn=b.vx*n.x+b.vy*n.y, an=m.ax*n.x+m.ay*n.y;
+        for (const time of roots([dist-R,vn,an/2],dt)) {
+          if (vn+an*time >= -1e-7) continue;
+          const p=position(b,m,time), along=((p.x-a.x)*dx+(p.y-a.y)*dy)/length;
+          if (along >= 0 && along <= length) offer({t:time,kind:'rail',i,inward:n,rail});
         }
-
-        dx = b.x - a.x;
-        dy = b.y - a.y;
-        dist = vecLen(dx, dy);
-        if (dist <= 1e-9) continue;
-        const nx = dx / dist;
-        const ny = dy / dist;
-
-        const tx = -ny;
-        const ty = nx;
-        const van = a.vx * nx + a.vy * ny;
-        const vat = a.vx * tx + a.vy * ty;
-        const vbn = b.vx * nx + b.vy * ny;
-        const vbt = b.vx * tx + b.vy * ty;
-
-        // equal-mass collision: normal components swap, tangential retained
-        let newA = { x: vbn * nx + vat * tx, y: vbn * ny + vat * ty };
-        let newB = { x: van * nx + vbt * tx, y: van * ny + vbt * ty };
-
-        const isCueA = a.id === 'cue';
-        const isCueB = b.id === 'cue';
-
-        if (isCueA || isCueB) {
-          const cueBall = isCueA ? a : b;
-          const other = isCueA ? b : a;
-          const preVx = cueBall.vx;
-          const preVy = cueBall.vy;
-          const preSpeed = vecLen(preVx, preVy);
-          const otherSpeed = vecLen(other.vx, other.vy);
-
-          // Throw is friction from the CUE BALL's surface dragging the object
-          // ball off the line of centers. It only applies when the cue ball is
-          // the striker (a ball rolling into the resting cue ball gets a plain
-          // collision), and its spin term uses the DECAYED side spin, not the
-          // tip position from launch.
-          const cueIsStriker = preSpeed > otherSpeed;
-
-          // n pointing cue -> object
-          const ncx = isCueA ? nx : -nx;
-          const ncy = isCueA ? ny : -ny;
-          const tcx = -ncy;
-          const tcy = ncx;
-          const vt = preVx * tcx + preVy * tcy;
-
-          if (cueIsStriker && preSpeed > 1e-9) {
-            const throwDeg = throwDegrees(vt / preSpeed, w / SPIN_W_MAX, sy);
-            const rad = (throwDeg * Math.PI) / 180;
-            const cosr = Math.cos(rad);
-            const sinr = Math.sin(rad);
-            const objNew = isCueA ? newB : newA;
-            const rotated = { x: objNew.x * cosr - objNew.y * sinr, y: objNew.x * sinr + objNew.y * cosr };
-            if (isCueA) newB = rotated;
-            else newA = rotated;
-          }
-
-          events.push({ t, type: 'ball-ball', a: a.id, b: b.id });
-
-          if (firstContactTime === null) {
-            firstContactTime = t;
-            const dir = preSpeed > 1e-9 ? { x: preVx / preSpeed, y: preVy / preSpeed } : normalizeVec(Math.cos(angle), Math.sin(angle));
-            firstContactDir = dir;
-            const objBall = isCueA ? b : a;
-            const ghost = { x: cueBall.x, y: cueBall.y };
-            // Cut angle / fullness describe the CONTACT geometry (line of
-            // centers vs. cue travel), not the post-throw departure — a
-            // dead-straight hit with english is still a full-ball hit.
-            const dotProd = clamp(dir.x * ncx + dir.y * ncy, -1, 1);
-            const cutRad = Math.acos(dotProd);
-            const cutAngleDeg = (cutRad * 180) / Math.PI;
-            const fraction = clamp01(1 - Math.sin(cutRad));
-            contact = {
-              ghost,
-              firstContactBall: objBall.id,
-              cutAngleDeg,
-              fraction,
-            };
-          }
-        } else {
-          events.push({ t, type: 'ball-ball', a: a.id, b: b.id });
+        for (const point of [a,end]) {
+          const times=circleTimes(b.x-point.x,b.y-point.y,b.vx,b.vy,m.ax,m.ay,R,dt);
+          if (!times.length) continue;
+          const time=times[0], p=position(b,m,time);
+          offer({t:time,kind:'rail',i,inward:unit(p.x-point.x,p.y-point.y),rail});
         }
-
-        a.vx = newA.x;
-        a.vy = newA.y;
-        b.vx = newB.x;
-        b.vy = newB.y;
-
-        // finish the substep from the exact contact time with new velocities
-        if (rewoundTau > 0) {
-          a.x += a.vx * rewoundTau;
-          a.y += a.vy * rewoundTau;
-          b.x += b.vx * rewoundTau;
-          b.y += b.vy * rewoundTau;
+      }
+      for (const p of freeTarget ? [] : POCKETS) {
+        const n=p.inward, dist=(b.x-p.x)*n.x+(b.y-p.y)*n.y+p.shelf;
+        for (const time of roots([dist,b.vx*n.x+b.vy*n.y,(m.ax*n.x+m.ay*n.y)/2],dt)) {
+          if ((b.vx+m.ax*time)*n.x+(b.vy+m.ay*time)*n.y >= 0) continue;
+          const q=position(b,m,time), lateral=(q.x-p.x)*-n.y+(q.y-p.y)*n.x;
+          if (Math.abs(lateral) < p.r) offer({t:time,kind:'pocket',i,pocket:p.id});
+        }
+      }
+      if (gate && !gate.verify && b.id === (gate.kick ? 'cue' : gate.ball) && metRail && (gate.kick || targetMoving)) {
+        const n=gate.direction, p=gate.point;
+        const d=(b.x-p.x)*n.x+(b.y-p.y)*n.y;
+        for (const time of roots([d,b.vx*n.x+b.vy*n.y,(m.ax*n.x+m.ay*n.y)/2],dt)) {
+          if ((b.vx+m.ax*time)*n.x+(b.vy+m.ay*time)*n.y > EPS)
+            offer({t:time,kind:'gate',i});
         }
       }
     }
-
-    // record frames on the 1/60s grid
-    while (frameIndex * FRAME_DT <= t + 1e-9) {
-      frames.push({ t: frameIndex * FRAME_DT, balls: balls.map(snapshotBall) });
-      frameIndex++;
+    const collision = hit as Hit | null;
+    const elapsed=collision ? collision.t : dt;
+    while (record && frame/60 <= t+elapsed+1e-10) {
+      const seconds=frame/60-t;
+      frames.push({t:frame/60,balls:balls.map((b,i)=>{
+        const copy={...b}; if(!b.pocketed) advance(copy,motions[i],seconds); return copy;
+      })});
+      frame++;
     }
-
-    const allStopped = balls.every((b) => b.pocketed || (b.vx === 0 && b.vy === 0));
-    if (allStopped) {
-      const last = frames[frames.length - 1];
-      if (!last || Math.abs(last.t - t) > 1e-9) {
-        frames.push({ t, balls: balls.map(snapshotBall) });
+    for (let i=0;i<balls.length;i++) if (!balls[i].pocketed) advance(balls[i],motions[i],elapsed);
+    t+=elapsed;
+    if (collision) {
+      const h=collision, b=balls[h.i];
+      if (h.kind==='gate') {
+        const n=gate!.direction; residual=(b.x-gate!.point.x)*-n.y+(b.y-gate!.point.y)*n.x; break;
       }
-      break;
+      if (h.kind==='pocket') {
+        b.pocketed=true; b.vx=b.vy=b.wx=b.wy=b.wz=0;
+        events.push({t,type:'pocket',ball:b.id,pocket:h.pocket!});
+        if (gate && b.id===gate.ball) break;
+      } else if (h.kind==='rail') {
+        const before=kineticEnergy(b);
+        const n=h.inward!;
+        const incidence=Math.atan2(Math.abs(-b.vx*n.y+b.vy*n.x),-b.vx*n.x-b.vy*n.y);
+        resolveCushion(b,n);
+        if (rebounds[b.id]===undefined) {
+          const settled={...b};
+          advanceCloth(settled,Math.hypot(b.vx-R*b.wy,b.vy+R*b.wx)/(3.5*SLIDE));
+          const outgoing=Math.atan2(Math.abs(-settled.vx*n.y+settled.vy*n.x),settled.vx*n.x+settled.vy*n.y);
+          rebounds[b.id]=(outgoing-incidence)*180/Math.PI;
+        }
+        b.x+=h.inward!.x*1e-7; b.y+=h.inward!.y*1e-7;
+        events.push({t,type:'rail',ball:b.id,rail:h.rail!,energyBefore:before,energyAfter:kineticEnergy(b)});
+        if (gate && b.id===(gate.kick?'cue':gate.ball)) {
+          if (h.rail===gate.rail) metRail=true;
+          else if (!metRail) break;
+        }
+      } else {
+        const other=balls[h.j!], n=unit(other.x-b.x,other.y-b.y);
+        if (!contact && (b.id==='cue'||other.id==='cue')) {
+          const cb=b.id==='cue'?b:other, ob=b.id==='cue'?other:b;
+          const direction=unit(cb.vx,cb.vy), normal=unit(ob.x-cb.x,ob.y-cb.y);
+          const cut=Math.acos(clamp(direction.x*normal.x+direction.y*normal.y,-1,1));
+          contact={ghost:{x:cb.x,y:cb.y},firstContactBall:ob.id,cutAngleDeg:cut*180/Math.PI,fraction:clamp01(1-Math.sin(cut))};
+        }
+        const before=kineticEnergy(b)+kineticEnergy(other);
+        resolveBallContact(b,other);
+        for (const ball of [b,other]) if (departures[ball.id]===undefined && Math.hypot(ball.vx,ball.vy)>EPS)
+          departures[ball.id]=Math.atan2(ball.vy,ball.vx);
+        events.push({t,type:'ball-ball',a:b.id,b:other.id,energyBefore:before,energyAfter:kineticEnergy(b)+kineticEnergy(other)});
+        b.x-=n.x*1e-7; b.y-=n.y*1e-7; other.x+=n.x*1e-7; other.y+=n.y*1e-7;
+        if (gate && (b.id===gate.ball||other.id===gate.ball)) targetMoving=true;
+        if (gate?.kick && gate.verify && (b.id==='cue'||other.id==='cue')) break;
+      }
     }
+    if (!record && t>12) break;
   }
-
-  const duration = frames.length ? frames[frames.length - 1].t : 0;
-  return { frames, events, duration, contact, launchAngle: angle };
+  if (record && (!frames.length || frames[frames.length-1].t!==t)) snapshot(t);
+  return {frames,events,duration:t,contact,residual,departures,rebounds};
 }
 
-// The app treats scenes as immutable (every edit replaces the object), and
-// the sim is deterministic, so guides and playback can share one run instead
-// of simulating twice per input change. Consumers must not mutate the result.
-const simCache = new WeakMap<Scene, RunSimResult>();
-
-function runSimCached(scene: Scene): RunSimResult {
-  if (!scene || typeof scene !== 'object') return runSim(scene);
-  const hit = simCache.get(scene);
-  if (hit) return hit;
-  const result = runSim(scene);
-  simCache.set(scene, result);
+// Off-centre entries play a shifted pocket, so other lines get a try.
+const POCKET_OFFSETS=[0,0.35,-0.35,0.7,-0.7];
+function pocketTarget(id: string, offset: number): Vec2 {
+  const p=pocketById(id)!, target=pocketAimPoint(id);
+  return {x:target.x-p.inward.y*offset,y:target.y+p.inward.x*offset};
+}
+function geometric(spec: AimSpec | null | undefined, balls: Ball[], offset=0): number {
+  const cue=find(balls,'cue'); if (!cue || !spec) return 0;
+  if (spec.kind==='angle') return spec.angle;
+  const ball=find(balls,spec.kind==='combo'?spec.first:spec.ball); if (!ball) return 0;
+  if (spec.kind==='kick') return angle(cue,mirrorPoint(ball,spec.rail));
+  let target: Vec2=pocketTarget(spec.pocket,offset);
+  if (spec.kind==='bank') target=mirrorPoint(target,spec.rail);
+  if (spec.kind==='combo') { const second=find(balls,spec.second); if (!second) return 0; target=ghostBallPos(second,target); }
+  return angle(cue,ghostBallPos(ball,target));
+}
+function gateFor(spec: AimSpec, balls: Ball[], offset: number): Gate | null {
+  if (spec.kind==='angle') return null;
+  const ball=find(balls,spec.kind==='combo'?spec.second:spec.ball), cue=find(balls,'cue');
+  if (!ball || !cue) return null;
+  if (spec.kind==='kick') {
+    const reflected=mirrorPoint(cue,spec.rail);
+    return {ball:ball.id,point:ball,direction:unit(ball.x-reflected.x,ball.y-reflected.y),rail:spec.rail,kick:true};
+  }
+  const target=pocketTarget(spec.pocket,offset);
+  const start=spec.kind==='bank'?mirrorPoint(ball,spec.rail):ball;
+  const d=unit(target.x-start.x,target.y-start.y);
+  return {ball:ball.id,point:target,direction:d,
+    rail:spec.kind==='bank'?spec.rail:undefined,pot:spec.pocket};
+}
+export function resolveAimAngle(spec: AimSpec | null | undefined, balls: Ball[], spin: Spin={sx:0,sy:0}, power=0.5): number {
+  let base: number;
+  try { base=geometric(spec,balls); } catch { return 0; }
+  if (!spec || spec.kind==='angle') return base;
+  for (const offset of spec.kind==='kick'?[0]:POCKET_OFFSETS) {
+    const solved=solveAim(spec,balls,spin,power,offset);
+    if (typeof solved==='number') return solved;
+    if (solved==='none') break;
+  }
+  return base;
+}
+function solveAim(spec: Exclude<AimSpec,{kind:'angle'}>, balls: Ball[], spin: Spin, power: number, offset: number): number | 'none' | 'rattle' {
+  const base=geometric(spec,balls,offset);
+  const gate=gateFor(spec,balls,offset); if (!gate) return 'none';
+  const cue=find(balls,'cue')!, object=find(balls,spec.kind==='combo'?spec.first:spec.ball)!;
+  const span=spec.kind==='kick'?0.45:Math.asin(Math.min(0.99,2*R/Math.hypot(object.x-cue.x,object.y-cue.y)))*0.95;
+  const evaluate=(a:number) => run(balls,a,power,spin,false,gate).residual;
+  let current=base, error=evaluate(current), best=Infinity, candidate=base;
+  const consider=(a:number,e:number) => { if (Number.isFinite(e) && Math.abs(e)<best) { best=Math.abs(e); candidate=a; } };
+  consider(current,error);
+  for (let i=0;i<8;i++) {
+    if (Math.abs(error)<0.005) break;
+    const h=spec.kind==='kick'?0.001:0.0001;
+    const nextError=evaluate(current+h);
+    const slope=(nextError-error)/h;
+    if (!Number.isFinite(slope)||Math.abs(slope)<1e-6) break;
+    const next=clamp(current-error/slope,base-span,base+span);
+    if (Math.abs(next-current)<1e-8) break;
+    current=next; error=evaluate(current); consider(current,error);
+  }
+  if (best>0.05) {
+    let previousAngle=base-span, previous=evaluate(previousAngle);
+    for(let i=1;i<=24;i++) {
+      const a=base-span+2*span*i/24, e=evaluate(a); consider(a,e);
+      if(Number.isFinite(previous)&&Number.isFinite(e)&&previous*e<0) {
+        let lo=previousAngle, hi=a, low=previous;
+        for(let j=0;j<16;j++) {
+          const mid=(lo+hi)/2, f=evaluate(mid); consider(mid,f);
+          if(!Number.isFinite(f)) break;
+          if(Math.abs(f)<0.005) break;
+          if(low*f<=0) hi=mid; else {lo=mid;low=f;}
+        }
+        if(best<0.05) break;
+      }
+      previousAngle=a;previous=e;
+    }
+  }
+  if(best>0.1) return 'none';
+  if(spec.kind==='kick') {
+    const result=run(balls,candidate,power,spin,false,{...gate,verify:true});
+    const rail=result.events.findIndex(e=>e.type==='rail'&&e.ball==='cue'&&e.rail===spec.rail);
+    const contact=result.events.findIndex(e=>e.type==='ball-ball'&&
+      ((e.a==='cue'&&e.b===spec.ball)||(e.b==='cue'&&e.a===spec.ball)));
+    return rail>=0&&contact>rail ? candidate : 'none';
+  }
+  // Verify the mouth, including rattles.
+  const result=run(balls,candidate,power,spin,false,{...gate,verify:true});
+  if(result.events.some(e=>e.type==='pocket'&&e.ball===gate.ball&&e.pocket===spec.pocket)) return candidate;
+  return 'rattle';
+}
+export function aimAngle(scene: Scene | null | undefined): number {
+  return scene ? resolveAimAngle(scene.shot.aimSpec,scene.balls,scene.aim.spin,scene.aim.power)+scene.aim.angleOffsetDeg*Math.PI/180 : 0;
+}
+const cache=new WeakMap<Scene,{result:Run;angle:number}>();
+function cached(scene: Scene) {
+  let result=cache.get(scene);
+  if(!result) { const a=aimAngle(scene);result={result:run(scene.balls,a,scene.aim.power,scene.aim.spin,true),angle:a};cache.set(scene,result); }
   return result;
 }
-
-export function simulate(scene: Scene): SimResult {
-  const r = runSimCached(scene);
-  return { frames: r.frames, events: r.events, duration: r.duration };
-}
-
+export function simulate(scene: Scene): SimResult { return cached(scene).result; }
 export function computeGuides(scene: Scene): Guides {
-  const r = runSimCached(scene);
-  const angle = r.launchAngle; // runSim already resolved the (compensated) aim
-
-  // Frames are produced by balls.map(snapshotBall), so every frame shares one
-  // stable ball ordering — walk them once with an index map instead of a
-  // find() per ball per frame.
-  const paths: Record<string, Vec2[]> = {};
-  const srcBalls: Ball[] = scene && Array.isArray(scene.balls) ? scene.balls : [];
-  const trails: Vec2[][] = srcBalls.map((b0) => [{ x: b0.x, y: b0.y }]);
-  const indexOfId = new Map<string, number>();
-  srcBalls.forEach((b0, i) => indexOfId.set(b0.id, i));
-  for (const f of r.frames) {
-    for (const fb of f.balls) {
-      const idx = indexOfId.get(fb.id);
-      if (idx === undefined) continue;
-      const pts = trails[idx];
-      const last = pts[pts.length - 1];
-      if (vecLen(fb.x - last.x, fb.y - last.y) > 1e-4) {
-        pts.push({ x: fb.x, y: fb.y });
-      }
+  const {result:r,angle:a}=cached(scene), paths:Record<string,Vec2[]>={};
+  for(let i=0;i<scene.balls.length;i++) {
+    const points:Vec2[]=[{x:scene.balls[i].x,y:scene.balls[i].y}];
+    for(const frame of r.frames) {
+      const b=frame.balls[i], last=points[points.length-1];
+      if(Math.hypot(b.x-last.x,b.y-last.y)>1e-4) points.push({x:b.x,y:b.y});
+    }
+    if(points.length>1) paths[scene.balls[i].id]=points;
+  }
+  const spec=scene.shot.aimSpec;
+  let bankGuide:Guides['bankGuide']=null, aimOffMirrorDeg:number|null=null, reboundOffMirrorDeg:number|null=null;
+  if(spec.kind==='bank'||spec.kind==='kick') {
+    const subject=find(scene.balls,spec.kind==='bank'?spec.ball:'cue');
+    const target=spec.kind==='bank'?pocketAimPoint(spec.pocket):find(scene.balls,spec.ball);
+    if(target&&subject) {
+      bankGuide={mirror:mirrorPoint(target,spec.rail),rail:spec.rail};
+      const incoming=spec.kind==='bank' ? r.departures[spec.ball] : a;
+      reboundOffMirrorDeg=r.rebounds[subject.id]??null;
+      aimOffMirrorDeg=Number.isFinite(incoming)?wrap(incoming-angle(subject,bankGuide.mirror))*180/Math.PI:null;
     }
   }
-  srcBalls.forEach((b0, i) => {
-    if (trails[i].length > 1) paths[b0.id] = trails[i];
-  });
-
-  const pocketed: string[] = [];
-  for (const ev of r.events) if (ev.type === 'pocket') pocketed.push(ev.ball);
-
-  let bankGuide: Guides['bankGuide'] = null;
-  const spec = scene && scene.shot && scene.shot.aimSpec;
-  if (spec && spec.kind === 'bank') {
-    // pocketAimPoint throws on an unknown pocket id (bad ShotDef data);
-    // a malformed shot should degrade to no bank guide, not a crash.
-    try {
-      const aim = pocketAimPoint(spec.pocket);
-      if (aim) bankGuide = { mirror: mirrorPoint(aim, spec.rail), rail: spec.rail };
-    } catch {
-      bankGuide = null;
-    }
-  } else if (spec && spec.kind === 'kick') {
-    const target = findBall(srcBalls, spec.ball);
-    if (target) bankGuide = { mirror: mirrorPoint({ x: target.x, y: target.y }, spec.rail), rail: spec.rail };
-  }
-
-  return {
-    aimAngle: angle,
-    ghost: r.contact ? r.contact.ghost : null,
-    firstContactBall: r.contact ? r.contact.firstContactBall : null,
-    cutAngleDeg: r.contact ? r.contact.cutAngleDeg : null,
-    fraction: r.contact ? r.contact.fraction : null,
-    paths,
-    bankGuide,
-    pocketed,
-    events: r.events,
-  };
+  return {aimAngle:a,ghost:r.contact?.ghost??null,firstContactBall:r.contact?.firstContactBall??null,
+    cutAngleDeg:r.contact?.cutAngleDeg??null,fraction:r.contact?.fraction??null,paths,bankGuide,aimOffMirrorDeg,reboundOffMirrorDeg,
+    pocketed:r.events.filter(e=>e.type==='pocket').map(e=>e.ball),events:r.events};
 }

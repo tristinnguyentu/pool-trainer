@@ -50,6 +50,7 @@ export function SpeedSelect({ speed, onChange }: { speed: number; onChange: (spe
     >
       <option value={0.5}>0.5×</option>
       <option value={1}>1×</option>
+      <option value={2}>2×</option>
     </select>
   );
 }

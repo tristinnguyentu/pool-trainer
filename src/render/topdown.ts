@@ -1,7 +1,7 @@
 // Top-down table renderer.
 // Imports from ../engine/constants.ts and ../engine/types.ts. Pure rendering — never mutates `view`.
 
-import { TABLE, BALL_R, POCKETS, BALL_COLORS, clamp, isStripe, FELT, GUIDES, POCKET_MOUTH_VISUAL } from '../engine/constants';
+import { TABLE, BALL_R, POCKETS, BALL_COLORS, clamp, isStripe, FELT, GUIDES, POCKET_MOUTH_VISUAL, CUSHIONS, SIGHT_OFFSET } from '../engine/constants';
 import { railLine, reflectOverRail } from '../engine/mirror';
 import type { Ball, Guides, MirrorWalkthrough, MirrorStep, RailName, Scene, TableZoom, Vec2, View } from '../engine/types';
 
@@ -9,7 +9,7 @@ import type { Ball, Guides, MirrorWalkthrough, MirrorStep, RailName, Scene, Tabl
 
 const FRAME_IN = 5.2; // wood frame thickness outside the playing surface, inches
 const MARGIN_FRAC = 0.05; // breathing room around the frame, fraction of min(cssW,cssH)
-const CUSHION_IN = 2.1; // rubber cushion band width just inside the rail, inches
+const CUSHION_IN = 2.1;
 
 // ---- Coordinate transform (shared by renderer + main.js hit-testing) -----
 
@@ -167,7 +167,7 @@ function drawTopDownStick(ctx: CanvasRenderingContext2D, t: TableTransform, view
   const perp = { x: -dir.y, y: dir.x };
   const spin = view.scene.aim?.spin ?? { sx: 0, sy: 0 };
   // side english shifts the tip across the ball face (matches the spin dot)
-  const side = -spin.sx * BALL_R * 0.62;
+  const side = -spin.sx * BALL_R * 0.5;
 
   const gap = BALL_R + 0.7; // tip hovers just behind the ball
   const len = 56;
@@ -297,37 +297,18 @@ function drawFelt(ctx: CanvasRenderingContext2D, t: TableTransform): void {
 }
 
 function drawCushions(ctx: CanvasRenderingContext2D, t: TableTransform): void {
-  const left = t.ox;
-  const top = t.oy - TABLE.H * t.scale;
-  const w = TABLE.W * t.scale;
-  const h = TABLE.H * t.scale;
-  const cIn = CUSHION_IN * t.scale;
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(left, top, w, h);
-  ctx.clip();
-
-  const bands = [
-    { x: left, y: top, w, h: cIn, dir: 'v' }, // top
-    { x: left, y: top + h - cIn, w, h: cIn, dir: 'v' }, // bottom
-    { x: left, y: top, w: cIn, h, dir: 'h' }, // left
-    { x: left + w - cIn, y: top, w: cIn, h, dir: 'h' }, // right
-  ] as const;
-  for (const band of bands) {
-    let grad: CanvasGradient;
-    if (band.dir === 'v') {
-      grad = ctx.createLinearGradient(0, band.y, 0, band.y + band.h);
-    } else {
-      grad = ctx.createLinearGradient(band.x, 0, band.x + band.w, 0);
-    }
+  for (const { a, b, inward: n } of CUSHIONS) {
+    const points = [a, b, { x: b.x - n.x * CUSHION_IN, y: b.y - n.y * CUSHION_IN },
+      { x: a.x - n.x * CUSHION_IN, y: a.y - n.y * CUSHION_IN }].map(t.toCanvas);
+    const grad = ctx.createLinearGradient(points[0].x, points[0].y, points[3].x, points[3].y);
     grad.addColorStop(0, 'rgba(255,255,255,0.10)');
-    grad.addColorStop(0.4, FELT.cushion);
-    grad.addColorStop(1, FELT.cushion);
+    grad.addColorStop(0.2, FELT.cushion);
+    grad.addColorStop(1, FELT.clothDark);
     ctx.fillStyle = grad;
-    ctx.fillRect(band.x, band.y, band.w, band.h);
+    ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+    for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.closePath(); ctx.fill();
   }
-  ctx.restore();
 }
 
 function drawDiamonds(ctx: CanvasRenderingContext2D, t: TableTransform): void {
@@ -338,16 +319,16 @@ function drawDiamonds(ctx: CanvasRenderingContext2D, t: TableTransform): void {
   ctx.fillStyle = FELT.diamond;
   ctx.globalAlpha = 0.85;
 
-  const frameMidTop = t.oy - TABLE.H * t.scale - (FRAME_IN * t.scale) / 2;
-  const frameMidBottom = t.oy + (FRAME_IN * t.scale) / 2;
+  const frameMidTop = t.oy - TABLE.H * t.scale - SIGHT_OFFSET * t.scale;
+  const frameMidBottom = t.oy + SIGHT_OFFSET * t.scale;
   for (const x of dLongX) {
     const px = t.ox + x * t.scale;
     drawDiamondMark(ctx, px, frameMidTop, size);
     drawDiamondMark(ctx, px, frameMidBottom, size);
   }
 
-  const frameMidLeft = t.ox - (FRAME_IN * t.scale) / 2;
-  const frameMidRight = t.ox + TABLE.W * t.scale + (FRAME_IN * t.scale) / 2;
+  const frameMidLeft = t.ox - SIGHT_OFFSET * t.scale;
+  const frameMidRight = t.ox + TABLE.W * t.scale + SIGHT_OFFSET * t.scale;
   for (const y of dShortY) {
     const py = t.oy - y * t.scale;
     drawDiamondMark(ctx, frameMidLeft, py, size);
@@ -368,22 +349,14 @@ function drawDiamondMark(ctx: CanvasRenderingContext2D, cx: number, cy: number, 
 
 function drawPockets(ctx: CanvasRenderingContext2D, t: TableTransform): void {
   for (const p of POCKETS) {
-    const c = t.toCanvas({ x: p.x, y: p.y });
-    const r = p.r * t.scale * POCKET_MOUTH_VISUAL; // visual mouth a bit tighter than capture radius
-    const grad = ctx.createRadialGradient(c.x, c.y, r * 0.15, c.x, c.y, r);
-    grad.addColorStop(0, '#000000');
-    grad.addColorStop(0.75, FELT.pocket);
-    grad.addColorStop(1, 'rgba(13,13,13,0)');
+    const points = [p.jaws[0], p.jaws[1], p.back[1], p.back[0]].map(t.toCanvas);
+    const c = t.toCanvas(p);
+    const grad = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, p.r * t.scale * 1.7);
+    grad.addColorStop(0, '#000000'); grad.addColorStop(1, FELT.pocket);
     ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-    ctx.lineWidth = Math.max(1, t.scale * 0.08);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+    for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
+    ctx.closePath(); ctx.fill();
   }
 }
 
@@ -458,8 +431,8 @@ function drawSpinDot(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: n
   const sx = spin.sx || 0;
   const sy = spin.sy || 0;
   if (sx === 0 && sy === 0) return;
-  const dx = cx + sx * r * 0.62;
-  const dy = cy - sy * r * 0.62;
+  const dx = cx + sx * r * 0.5;
+  const dy = cy - sy * r * 0.5;
   ctx.beginPath();
   ctx.arc(dx, dy, Math.max(1.2, r * 0.14), 0, Math.PI * 2);
   ctx.fillStyle = '#c0342b';

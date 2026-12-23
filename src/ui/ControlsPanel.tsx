@@ -1,3 +1,4 @@
+import { cueSpeedMph } from '../engine/physics';
 import type { Spin } from '../engine/types';
 import type { PlaybackStatus } from './hooks/usePlayback';
 import { SpinWidget } from './SpinWidget';
@@ -65,6 +66,8 @@ export function ControlsPanel({
   showTransport = true,
   touch = false,
 }: ControlsPanelProps) {
+  const mph = cueSpeedMph(power);
+  const powerWord = mph < 2 ? 'soft' : mph <= 4 ? 'medium' : mph <= 7 ? 'firm' : 'powerful';
   const animating = status === 'playing';
   const speedSelect = <SpeedSelect speed={speed} onChange={onSpeedChange} />;
 
@@ -81,7 +84,7 @@ export function ControlsPanel({
       )}
 
       <label className="field">
-        <span className="field-label">Power: {Math.round(power * 100)}%</span>
+        <span className="field-label">Power: {powerWord}, {Math.round(mph)} mph</span>
         <input
           type="range"
           min={0}
