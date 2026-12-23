@@ -339,7 +339,8 @@ survive a 320px-wide screen and a fingertip. Breakpoints live in
   open sheet names itself in its header and offers Done. Choosing a shot from the library opens
   it on Lesson, since picking a lesson is a request to be taught it; the desktop panel stacks
   both because it has the room. Lesson gets a taller sheet, bounded by `calc(100dvh - 385px)` so
-  the diagram the text refers to always keeps ~150px.
+  the diagram the text refers to keeps ~150px; on a portrait screen 600px tall or less the bound
+  is `calc(100dvh - 370px)`, which leaves it ~120px.
 - **View tabs** (compact) drive the same `maximized` state as the desktop maximize buttons.
   Opening the sheet focuses the bird's-eye view (a phone cannot show two stacked views *and* the
   sheet); closing it hands the split back unless the user picked a view meanwhile. The mirror
@@ -424,3 +425,34 @@ the make criterion and the log buttons are visible together without scrolling. C
 ball position at least 22px, and Made it / Missed at least 56px tall. The Practice plan page takes the center column
 like an article, with no dock on a phone and no section pager; trainer shortcuts do nothing there. In a practice card,
 Space presses the focused button instead of playing the shot.
+
+## On the phone
+
+The app is used beside a real table, where the signal is poor and the phone locks between shots.
+
+**Offline** (`src/sw/sw.js`, production builds only). A plugin in `vite.config.ts` writes `sw.js` with every built file,
+its integrity hash and a version over all of them, under any `--base`.
+
+- Install caches the whole list or nothing, bypassing the HTTP cache, so one cache holds one version.
+- A page load revalidates with the network, and takes the cached `index.html` on failure, a non-OK answer or after 3 s. Built files
+  come from the cache first. Nothing fetched later is written into a cache.
+- A new version waits until every window of the old one has closed. Activating deletes only this app's older
+  `pool-trainer-*` caches.
+
+**Install.** `public/manifest.webmanifest` and the icons make it a standalone Home Screen app. Outside standalone, the
+Practice plan page says how to install and why to do it before logging, with a button where the browser offers one.
+The first saved result asks the browser to persist storage.
+
+**Backup.** On a touch device that can share a file, Download backup opens the share sheet. Cancelling does nothing; a
+failure downloads instead.
+
+**Screen on.** While a lesson or ladder is open and visible, a screen wake lock is held until 10 minutes after the last
+touch, and taken again on the next touch or return to the page. The "Keep screen on" switch on the Practice plan page is
+on by default, remembered in `pool-trainer:keep-screen-on`, and absent where the browser has no wake lock.
+
+**Layout.** The sheet and dock follow the compact layout. In the sheet, Made it / Missed and the set's log row stick to
+its foot, with the cue ball position clear above them at 375x553 and 320x568. A touch phone zooms by pinching: its
+canvases show only the reset chip, at the top right, so no control covers the corner pocket.
+
+**Undo.** A lesson's last logged set can be taken back after a reload ("Undo last"). Having used it, no earlier set is
+offered until the next save or reload.

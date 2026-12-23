@@ -15,6 +15,7 @@ import { MirrorWalkthroughPanel } from './MirrorWalkthroughPanel';
 import { MobileActionBar, TAB_LABEL, type SheetTab } from './MobileActionBar';
 import { CueViewCanvas } from './CueViewCanvas';
 import { DifficultyPips } from './DifficultyPips';
+import { useKeepScreenOn } from './hooks/useKeepScreenOn';
 import { useLayoutMode } from './hooks/useMediaQuery';
 import { usePracticeLog } from './hooks/usePracticeLog';
 import { usePlayback } from './hooks/usePlayback';
@@ -49,6 +50,7 @@ export function App() {
   const [articleId, setArticleId] = useState<string | null>(null);
   const [practiceOpen, setPracticeOpen] = useState(false);
   const practice = usePracticeLog();
+  const screen = useKeepScreenOn(!articleId && !practiceOpen);
   const { compact, drawerLayout, coarse } = useLayoutMode();
   const [navOpen, setNavOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -504,7 +506,7 @@ export function App() {
 
         {practiceOpen ? (
           <div className="center-col">
-            <PracticePage log={practice} onOpen={jumpToShot} footer={compact ? backupCard : null} />
+            <PracticePage log={practice} onOpen={jumpToShot} screen={screen} footer={compact ? backupCard : null} />
           </div>
         ) : activeArticle ? (
           <div className="center-col">

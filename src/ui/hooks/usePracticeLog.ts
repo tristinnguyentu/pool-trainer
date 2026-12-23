@@ -18,6 +18,8 @@ export interface SetDraft {
   made: number;
   of: number;
   savedUid: string | null;
+  /** A set was taken back, so no earlier one is offered until the next save. */
+  undone?: boolean;
 }
 
 const EMPTY_DRAFT: SetDraft = { made: 0, of: 10, savedUid: null };
@@ -45,6 +47,15 @@ const store: KeyStore = {
 function newUid(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+let askedToPersist = false;
+
+/** Asks the browser not to clear the history; the answer changes nothing here. */
+function askToPersist(): void {
+  if (askedToPersist) return;
+  askedToPersist = true;
+  navigator.storage?.persist?.().catch(() => {});
 }
 
 const storedEntries = (s: State): Entry[] => (s.log.status === 'ok' ? s.log.entries : []);
@@ -109,9 +120,8 @@ export function usePracticeLog() {
     };
 
     const save = (entry: Entry) => {
-      if (!commit((entries) => appendEntry(entries, entry))) {
-        update({ unsaved: appendEntry(ref.current.unsaved, entry) });
-      }
+      if (commit((entries) => appendEntry(entries, entry))) askToPersist();
+      else update({ unsaved: appendEntry(ref.current.unsaved, entry) });
     };
 
     /** False when the result is still in the stored history. */
@@ -165,12 +175,12 @@ export function usePracticeLog() {
         if (savedUid) return;
         const uid = newUid();
         save({ uid, at: Date.now(), kind: 'set', id, made, of });
-        setDraft(id, { savedUid: uid });
+        setDraft(id, { savedUid: uid, undone: false });
       },
 
-      undoSet(id: string) {
-        const uid = ref.current.drafts[id]?.savedUid;
-        if (uid && unsave(uid)) setDraft(id, { savedUid: null });
+      /** Takes back this visit's save, or the one named. */
+      undoSet(id: string, uid = ref.current.drafts[id]?.savedUid) {
+        if (uid && unsave(uid)) setDraft(id, { savedUid: null, undone: true });
       },
 
       recordShot(ladder: Ladder, made: boolean) {

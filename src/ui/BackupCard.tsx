@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { downloadText } from './download';
+import { saveFile } from './download';
 import type { PracticeLog } from './hooks/usePracticeLog';
 
 function backupName(): string {
@@ -32,7 +32,7 @@ export function BackupCard({ log }: { log: PracticeLog }) {
           type="button"
           className="btn"
           disabled={log.entries.length === 0}
-          onClick={() => downloadText(backupName(), log.backup())}
+          onClick={() => void saveFile(backupName(), log.backup())}
         >
           Download backup
         </button>

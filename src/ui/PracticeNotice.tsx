@@ -1,4 +1,4 @@
-import { downloadText } from './download';
+import { saveFile } from './download';
 import type { PracticeLog } from './hooks/usePracticeLog';
 
 /** One line for a history that did not load whole, or null. */
@@ -48,7 +48,7 @@ export function PracticeNotice({ log }: { log: PracticeLog }) {
           <button
             type="button"
             className="btn btn-small"
-            onClick={() => downloadText('pool-practice-original.json', raw)}
+            onClick={() => void saveFile('pool-practice-original.json', raw)}
           >
             Download the original
           </button>

@@ -3,7 +3,9 @@ import { SHOTS } from '../engine/shots';
 import { LADDERS } from '../practice/ladders';
 import type { Entry } from '../practice/log';
 import { todaysPlan } from '../practice/plan';
+import type { ScreenOn } from './hooks/useKeepScreenOn';
 import type { PracticeLog } from './hooks/usePracticeLog';
+import { InstallCard } from './InstallCard';
 import { PracticeNotice } from './PracticeNotice';
 
 const RECENT = 8;
@@ -11,6 +13,7 @@ const RECENT = 8;
 interface PracticePageProps {
   log: PracticeLog;
   onOpen: (id: string) => void;
+  screen: ScreenOn;
   /** Phone layout has no side panel, so the backup card sits at the end. */
   footer?: ReactNode;
 }
@@ -19,7 +22,7 @@ function resultText(e: Entry): string {
   return e.kind === 'set' ? `${e.made} of ${e.of}` : `${e.score}`;
 }
 
-export function PracticePage({ log, onOpen, footer }: PracticePageProps) {
+export function PracticePage({ log, onOpen, screen, footer }: PracticePageProps) {
   const { entries } = log;
   const plan = useMemo(() => todaysPlan(entries, SHOTS, LADDERS), [entries]);
 
@@ -44,6 +47,16 @@ export function PracticePage({ log, onOpen, footer }: PracticePageProps) {
           </p>
         </header>
         <PracticeNotice log={log} />
+        <InstallCard />
+        {screen.supported && (
+          <label className="screen-on">
+            <input type="checkbox" role="switch" checked={screen.on} onChange={(e) => screen.setOn(e.target.checked)} />
+            <span>
+              Keep screen on
+              <small>While a lesson or ladder is open, until 10 minutes after your last touch.</small>
+            </span>
+          </label>
+        )}
 
         <h3 className="basics-h">Today</h3>
         <ol className="practice-plan">
