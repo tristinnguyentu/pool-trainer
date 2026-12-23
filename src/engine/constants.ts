@@ -1,4 +1,4 @@
-// Shared geometry + palette. Import-only — do not modify.
+// Shared geometry and palette.
 
 import type { PocketId, RailName, Vec2 } from './types';
 
@@ -43,37 +43,87 @@ export interface Pocket {
   x: number;
   y: number;
   r: number;
+  jaws: [Vec2, Vec2];
+  back: [Vec2, Vec2];
+  inward: Vec2;
+  shelf: number;
 }
 
-// Pocket capture zones. Side pockets sit slightly proud of the rail line so only
-// balls arriving near the rail center drop.
+export interface Cushion {
+  a: Vec2;
+  b: Vec2;
+  inward: Vec2;
+  rail: RailName;
+}
+
+const CORNER_JAW = 4.5 / Math.SQRT2;
+const SIDE_HALF = 5.06 / 2;
+export const SIGHT_OFFSET = 3.69;
+
+function corner(id: PocketId, x: number, y: number, dx: number, dy: number): Pocket {
+  const a = CORNER_JAW;
+  const c = Math.cos(38 * Math.PI / 180) * 3;
+  const s = Math.sin(38 * Math.PI / 180) * 3;
+  return {
+    id, x: x + dx * a / 2, y: y + dy * a / 2, r: 2.25,
+    jaws: [{ x: x + dx * a, y }, { x, y: y + dy * a }],
+    back: [{ x: x + dx * (a - c), y: y - dy * s },
+      { x: x - dx * s, y: y + dy * (a - c) }],
+    inward: { x: dx / Math.SQRT2, y: dy / Math.SQRT2 }, shelf: 1.6,
+  };
+}
+
+function side(id: PocketId, y: number, dy: number): Pocket {
+  const flare = 3 * Math.tan(14 * Math.PI / 180);
+  return { id, x: 50, y, r: SIDE_HALF,
+    jaws: [{ x: 50 - SIDE_HALF, y }, { x: 50 + SIDE_HALF, y }],
+    back: [{ x: 50 - SIDE_HALF + flare, y: y - dy * 3 },
+      { x: 50 + SIDE_HALF - flare, y: y - dy * 3 }],
+    inward: { x: 0, y: dy }, shelf: 0.2 };
+}
+
 export const POCKETS: Pocket[] = [
-  { id: 'BL', x: 0, y: 0, r: 2.9 },
-  { id: 'BM', x: 50, y: -0.6, r: 2.6 },
-  { id: 'BR', x: 100, y: 0, r: 2.9 },
-  { id: 'TL', x: 0, y: 50, r: 2.9 },
-  { id: 'TM', x: 50, y: 50.6, r: 2.6 },
-  { id: 'TR', x: 100, y: 50, r: 2.9 },
+  corner('BL', 0, 0, 1, 1), side('BM', 0, 1), corner('BR', 100, 0, -1, 1),
+  corner('TL', 0, 50, 1, -1), side('TM', 50, -1), corner('TR', 100, 50, -1, -1),
 ];
 
 export function pocketById(id: string): Pocket | undefined {
   return POCKETS.find((p) => p.id === id);
 }
 
-// Visual pocket mouth as a fraction of capture radius.
-export const POCKET_MOUTH_VISUAL = 0.62;
-
-// Aiming target inside the pocket mouth: corners are aimed slightly into the table.
-// Note: like the original JS, this does not guard against an unknown pocket id —
-// it will throw (accessing properties of undefined) exactly as before.
 export function pocketAimPoint(id: string): Vec2 {
   const p = pocketById(id)!;
-  if (p.id === 'BM' || p.id === 'TM') return { x: p.x, y: p.y };
-  const cx = TABLE.W / 2;
-  const cy = TABLE.H / 2;
-  const d = Math.hypot(cx - p.x, cy - p.y);
-  return { x: p.x + ((cx - p.x) / d) * 1.0, y: p.y + ((cy - p.y) / d) * 1.0 };
+  return { x: p.x - p.inward.x * p.shelf, y: p.y - p.inward.y * p.shelf };
 }
+
+export const CUSHIONS: Cushion[] = [];
+function nose(a: Vec2, b: Vec2, inward: Vec2, rail: RailName) {
+  CUSHIONS.push({ a, b, inward, rail });
+}
+for (const y of [0, TABLE.H]) {
+  const inward = { x: 0, y: y === 0 ? 1 : -1 };
+  const rail = y === 0 ? 'bottom' : 'top';
+  nose({ x: CORNER_JAW, y }, { x: 50 - SIDE_HALF, y }, inward, rail);
+  nose({ x: 50 + SIDE_HALF, y }, { x: 100 - CORNER_JAW, y }, inward, rail);
+}
+for (const x of [0, TABLE.W]) {
+  nose({ x, y: CORNER_JAW }, { x, y: 50 - CORNER_JAW },
+    { x: x === 0 ? 1 : -1, y: 0 }, x === 0 ? 'left' : 'right');
+}
+for (const p of POCKETS) {
+  p.jaws.forEach((a, i) => {
+    const b = p.back[i];
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    let inward = { x: -(b.y - a.y) / length, y: (b.x - a.x) / length };
+    if ((p.x - a.x) * inward.x + (p.y - a.y) * inward.y < 0)
+      inward = { x: -inward.x, y: -inward.y };
+    const rail: RailName = Math.abs(a.y) < 1e-8 ? 'bottom' : Math.abs(a.y - 50) < 1e-8 ? 'top'
+      : a.x === 0 ? 'left' : 'right';
+    nose(a, b, inward, rail);
+  });
+}
+
+export const POCKET_MOUTH_VISUAL = 1;
 
 // Standard ball colors (9-15 are stripes of the matching solid color).
 export const BALL_COLORS: Record<string, string> = {

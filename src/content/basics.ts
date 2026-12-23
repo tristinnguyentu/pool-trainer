@@ -21,64 +21,61 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
   {
     id: 'stance-posture',
     title: 'Stance & posture',
-    blurb: 'How to plant your feet and get your body behind the cue so the stroke has a stable base to work from.',
+    blurb: 'How to stand so your body stays still and the cue has room to swing.',
     body: [
       {
         kind: 'p',
         text:
-          'Everything about a good stroke depends on a stance that does not move. If your body sways ' +
-          'or shifts during the swing, the cue drifts off line no matter how good your aim was. Build ' +
-          'the stance from the ground up, then check that your eyes end up over the shot line.',
+          'A good stance does four jobs: it is stable, it lines you up the same way each time, it ' +
+          'leaves room for the cue to swing, and it is comfortable. No single foot position is right ' +
+          'for everyone.',
       },
-      { kind: 'h', text: 'Feet' },
+      { kind: 'h', text: 'Getting down on the shot' },
+      {
+        kind: 'list',
+        items: [
+          'Stand behind the shot and look along the line you want the cue ball to take.',
+          'Step in with your feet about shoulder-width apart. Many players put the foot on their ' +
+            'cue-hand side on or near the line, with the other foot forward and out to the side.',
+          'Bend down onto the line. Go as low as you can while staying comfortable and steady.',
+          'Swing the cue a few times. If it brushes your hip or your elbow has to move out, shift ' +
+            'your feet and start again.',
+        ],
+      },
+      { kind: 'h', text: 'Find your vision center' },
       {
         kind: 'p',
         text:
-          'Stand with your feet roughly shoulder-width apart, back foot offset behind and to the side ' +
-          'of the front foot rather than square to it. For a right-handed player, the right foot sits ' +
-          'back and the body angles slightly open to the shot line; the front foot points more or less ' +
-          'at the target. This staggered stance gives you a stable tripod with the cue as the third leg, ' +
-          'and it lets your right arm swing straight back and through without your hip getting in the way.',
-      },
-      { kind: 'h', text: 'Alignment over the cue' },
-      {
-        kind: 'p',
-        text:
-          'Once your feet are set, lower into the shot so your chin sits close to the cue, ideally right ' +
-          'down the line of the shot. Your dominant eye should end up directly above the cue, not off to ' +
-          'one side. If you are not sure which eye is dominant, point at something across the room with ' +
-          'both eyes open, then close one eye at a time; the eye that keeps your finger on target is the ' +
-          'dominant one, and that is the eye that should be tracking the line.',
+          'Your vision center is the head position from which a straight line looks straight. It may ' +
+          'be under one eye or somewhere between the two, and it is not always under the dominant ' +
+          'eye. You find it by testing.',
       },
       {
-        kind: 'p',
-        text:
-          'The cue should travel forward from your shoulder in a straight line, brushing your shirt or ' +
-          'chest lightly on the way through. An elbow that drifts out to the side turns the swing into ' +
-          'an arc, and that arc is where accuracy goes.',
+        kind: 'list',
+        items: [
+          'Set up a straight stop shot and shoot it several times.',
+          'Move your head slightly to one side and shoot it several more times.',
+          'Keep the position where the shot looks straight and the ball goes in. Put your head ' +
+            'there on every shot.',
+        ],
+      },
+      { kind: 'h', text: 'Where to look' },
+      {
+        kind: 'list',
+        items: [
+          'Look at the object ball as you get down, then at the cue ball.',
+          'Check the cue ball during your practice swings, and check your tip position one last ' +
+            'time.',
+          'Look at the object ball before the final swing and keep your eyes there.',
+        ],
       },
       { kind: 'h', text: 'Staying down' },
       {
         kind: 'p',
         text:
-          'Keep your head and body still through contact and for a beat after the ball leaves the tip. ' +
-          'Popping up early to watch the shot is one of the most common habits in the game, and it is ' +
-          'also one of the most damaging: your body rises before the stroke finishes, which pulls the ' +
-          'cue off line right at the moment it matters most. Practice finishing the stroke and holding ' +
-          'your position for a full second before standing up, even on shots you are sure you have made.',
-      },
-      { kind: 'h', text: 'Common beginner mistakes' },
-      {
-        kind: 'list',
-        items: [
-          'Standing too upright, which puts your eye above the cue instead of on the line.',
-          'A stance that is too narrow or too square, so the body has nothing to brace against and sways ' +
-            'during the stroke.',
-          'Gripping the table or bridge hand too tightly, which stiffens the swing.',
-          'Rising out of the shot before the tip has finished following through.',
-          'Standing so close to the cue ball that the bridge hand and grip hand crowd each other, cramping ' +
-            'the swing.',
-        ],
+          'Keep your head and body still until the cue has finished moving. If you rise during the ' +
+          'swing, the tip can hit the cue ball somewhere you did not aim. Try holding your finish ' +
+          'for one second after every shot.',
       },
     ],
     relatedShotIds: ['stop-shot'],
@@ -88,60 +85,65 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
   {
     id: 'grip-bridge',
     title: 'Grip & bridge',
-    blurb: 'A loose back hand and a steady front hand: how to hold the cue and support it so the tip travels true.',
+    blurb: 'How to hold the cue with your back hand and guide it with your front hand.',
     body: [
       {
         kind: 'p',
         text:
-          'The grip and the bridge do two different jobs. The grip hand swings the cue; the bridge hand ' +
-          'holds it steady on a fixed line. Confusing the two, gripping tight or bridging loosely, is a ' +
-          'common source of wild shots.',
+          'Your back hand swings the cue. Your front hand, called the bridge, guides it.',
       },
       { kind: 'h', text: 'The grip' },
       {
         kind: 'p',
         text:
-          'Hold the butt of the cue with a loose, relaxed hand, more like holding a bird than a hammer. ' +
-          'Your fingers wrap around the cue without squeezing; the wrist should hang naturally rather than ' +
-          'lock. A tight grip stiffens the whole arm and turns a smooth pendulum swing into a jerky push.',
+          'Let the cue rest in your fingers with almost no squeeze. Any pressure comes from the ' +
+          'thumb and forefinger, and the other fingers rest or curl lightly. A loose grip usually ' +
+          'helps the cue travel straight.',
       },
       {
         kind: 'p',
         text:
-          'Find your grip position by resting the cue in your hand at the point where your forearm hangs ' +
-          'roughly vertical at the moment of contact. Too far back and you lose control at the moment of ' +
-          'the hit; too far forward and you run out of stroke length before you reach the ball.',
+          'Hold the cue where your forearm is square to it when the tip is at the cue ball. The tip ' +
+          'then moves straight along the cue’s line as it hits. If you hold it too far forward, the ' +
+          'tip is moving down at the hit; too far back, and it is moving up.',
       },
-      { kind: 'h', text: 'Open vs closed bridge' },
+      { kind: 'h', text: 'Open and closed bridge' },
+      {
+        kind: 'list',
+        items: [
+          'Open bridge: the cue slides in the V between your thumb and forefinger. You see along ' +
+            'the cue easily, and it suits most shots.',
+          'Closed bridge: a finger loops over the cue. It is useful for some low hits along a ' +
+            'rail, where an open bridge does not work well.',
+        ],
+      },
       {
         kind: 'p',
         text:
-          'The bridge hand rests flat on the table and forms a channel for the cue to slide through. An ' +
-          'open bridge, where the cue rests in the V formed by your thumb and forefinger, is faster to set ' +
-          'up and lets you see the cue clearly; it is the standard bridge for most shots. A closed bridge ' +
-          'loops a finger over the top of the cue, which locks it in place more firmly and helps beginners ' +
-          'who are still fighting a wandering stroke. Learn the open bridge first since it is what you will ' +
-          'use most, then add the closed bridge for shots that call for extra stability, like a hard force ' +
-          'follow.',
+          'Press the bridge hand firmly on the cloth and keep it still until the shot is over.',
       },
-      { kind: 'h', text: 'Bridging over a rail' },
+      { kind: 'h', text: 'When the cue ball is near a rail' },
       {
         kind: 'p',
         text:
-          'When the cue ball sits too close to a cushion for a normal hand bridge, rest the cue directly on ' +
-          'the rail instead, guiding it with your fingers spread against the wood. Keep the stroke short and ' +
-          'controlled; a rail bridge gives you less feel than a hand bridge, so this is not the shot to swing ' +
-          'hard on.',
+          'Put your bridge hand on top of the rail and let the cue slide along it. Keep the cue as ' +
+          'level as the rail allows. You may not be able to reach the lower part of the cue ball, so ' +
+          'choose a shot that does not need it.',
       },
-      { kind: 'h', text: 'Bridge distance' },
+      { kind: 'h', text: 'Bridge length' },
       {
         kind: 'p',
         text:
-          'For most shots, place your bridge hand somewhere between 6 and 10 inches from the cue ball. ' +
-          'Closer gives you more precision and is worth it on delicate position shots; farther gives the cue ' +
-          'more room to build speed, which helps on shots that need real pace, like a force follow or a long ' +
-          'draw. As a beginner, start closer than feels natural. A shorter bridge is far easier to keep ' +
-          'steady than a long one.',
+          'Bridge length is the distance from your bridge hand to the cue ball. Many players use ' +
+          'somewhere around 6 to 10 inches.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'Shorter: the tip lands closer to where you aimed. Good for soft shots.',
+          'Longer: more room for a smooth, fast swing, but the tip is harder to place. Good for ' +
+            'power shots.',
+        ],
       },
     ],
   },
@@ -150,62 +152,64 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
   {
     id: 'the-stroke',
     title: 'The stroke',
-    blurb: 'A pendulum swing from the elbow, a calm backswing, and a full follow-through. The mechanics behind every shot in this app.',
+    blurb: 'A smooth swing that sends the tip to the spot you aimed at.',
     body: [
       {
         kind: 'p',
         text:
-          'The stroke is a simple pendulum: the forearm swings from the elbow while the upper arm, ' +
-          'shoulder, and head stay still. Everything you have set up with your stance, grip, and bridge ' +
-          'exists to let that pendulum swing freely and repeat the same motion every time.',
+          'The cue ball responds to three things: where the tip hits it, how fast the cue is moving, ' +
+          'and the direction and tilt of the cue. A good stroke makes all three come out as you ' +
+          'planned.',
       },
-      { kind: 'h', text: 'Backswing' },
+      { kind: 'h', text: 'A simple swing' },
       {
         kind: 'p',
         text:
-          'Draw the cue back slowly and smoothly, roughly the same distance you intend to swing forward. ' +
-          'A backswing that is rushed or jerky throws off the timing of everything that follows. Think of ' +
-          'the backswing as loading the pendulum, not as part of the hit; there is no need to hurry it.',
+          'Many players use a pendulum stroke: the forearm swings from the elbow and the upper arm ' +
+          'stays still. It has few moving parts, which makes it a good place to start.',
       },
-      { kind: 'h', text: 'The pause' },
-      {
-        kind: 'p',
-        text:
-          'At the top of the backswing, most good strokes include a brief, still pause before the cue ' +
-          'starts forward. This pause gives your body a moment to settle and confirms the stroke is about ' +
-          'to travel on the line you aimed, rather than blending backswing and forward swing into one messy ' +
-          'motion.',
-      },
-      { kind: 'h', text: 'The hit and follow-through' },
-      {
-        kind: 'p',
-        text:
-          'Accelerate smoothly through the cue ball rather than decelerating into it. The cue should keep ' +
-          'moving well past the point of contact, following the ball down the intended line for several ' +
-          'inches before you stop. A stroke that dies right at contact transfers less energy and gives you ' +
-          'far less control over spin, because the tip is not staying on the ball long enough to grip it ' +
-          'properly.',
-      },
-      { kind: 'h', text: 'Classic errors' },
       {
         kind: 'list',
         items: [
-          'Jabbing: a short, stabbing stroke with no follow-through. It can still pot the ball but gives you ' +
-            'almost no control over spin or cue-ball position afterward.',
-          'Steering: guiding the cue off a straight line during the forward swing to correct a bad aim at ' +
-            'the last instant. Fix the aim before the stroke starts, not during it.',
-          'Jumping up: lifting your head or shoulders before the tip finishes its follow-through, which pulls ' +
-            'the cue off line right at contact.',
-          'Decelerating into the ball instead of through it, which weakens both power and spin.',
-          'A death-grip on the backswing that tenses the whole arm and turns the pendulum into a push.',
+          'Set: stop with the tip close to the cue ball. Check your aim and where the tip is ' +
+            'pointing.',
+          'Back: draw the cue back slowly and smoothly.',
+          'Through: let the cue pick up speed smoothly into the ball.',
+          'Finish: let the cue run on through, then hold still.',
+        ],
+      },
+      { kind: 'h', text: 'Do you need a pause?' },
+      {
+        kind: 'p',
+        text:
+          'Stopping briefly at the back of the swing can keep you from rushing forward. It is not ' +
+          'required. A slow backswing may help you more.',
+      },
+      { kind: 'h', text: 'What follow-through does' },
+      {
+        kind: 'p',
+        text:
+          'The tip touches the cue ball for only about a thousandth of a second. The ball is gone ' +
+          'before the follow-through happens, so the follow-through cannot add spin or power. It is ' +
+          'still worth watching, because a smooth, straight finish usually means a smooth, straight ' +
+          'hit.',
+      },
+      { kind: 'h', text: 'Common faults' },
+      {
+        kind: 'list',
+        items: [
+          'Jabbing: stopping the cue at the ball. You may be slowing down before the hit.',
+          'Steering: turning the cue during the swing to fix your aim. Stand up and aim again ' +
+            'instead.',
+          'Lifting: raising your head or shoulders before the shot is over.',
+          'Squeezing: tightening your hand as you swing forward, which can pull the cue off line.',
         ],
       },
       {
         kind: 'p',
         text:
-          'Grooving a clean pendulum stroke on straight, simple shots pays off everywhere else in the ' +
-          'game. Every cut, bank, and spin shot in this app is the same stroke, aimed differently and ' +
-          'struck at a different point on the cue ball.',
+          'To test your stroke, shoot straight stop shots. If the cue ball drifts sideways after the ' +
+          'hit, either your aim or your tip position was off to one side.',
       },
     ],
     relatedShotIds: ['stop-shot', 'stun-run-through'],
@@ -215,62 +219,75 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
   {
     id: 'aiming-basics',
     title: 'Aiming basics',
-    blurb: 'The ghost ball, the contact point, and how to picture the fraction of the ball you need to hit.',
+    blurb: 'The ghost ball, the contact point, and how much of the ball to hit.',
     body: [
       {
         kind: 'p',
         text:
-          'Pool is a game of angles, but almost every angle problem reduces to the same trick: find the ' +
-          'spot where your cue ball needs to be at the instant it touches the object ball, and aim there. ' +
+          'To pot a ball, the cue ball has to be in one exact spot when it touches the object ball. ' +
           'That spot is called the ghost ball.',
       },
       { kind: 'h', text: 'The ghost ball' },
       {
+        kind: 'list',
+        items: [
+          'Draw a line in your mind from the pocket through the center of the object ball and out ' +
+            'the other side.',
+          'Picture a ball on that line, touching the object ball on the side away from the pocket. ' +
+            'That is the ghost ball.',
+          'Send the center of the cue ball to the center of the ghost ball.',
+        ],
+      },
+      {
         kind: 'p',
         text:
-          'Picture a second cue ball frozen against the object ball, sitting exactly on the line between ' +
-          'the object ball and the pocket, on the far side from the pocket. If your real cue ball’s ' +
-          'center travels to that spot, the collision sends the object ball straight into the pocket. ' +
-          'This app draws that ghost ball as a dashed circle whenever guides are on, so you can check your ' +
-          'read against the real geometry.',
+          'At the table, point the tip of your cue at the cloth on that line, half a ball (just over ' +
+          'an inch) back from the edge of the object ball. That marks the ghost ball’s center. In ' +
+          'this app it is the dashed circle you see when guides are on.',
       },
       { kind: 'h', text: 'The contact point' },
       {
         kind: 'p',
         text:
-          'Where the ghost ball touches the object ball is the contact point, and the two balls travel ' +
-          'apart along the line running through their centers at that instant. A straight-in shot has the ' +
-          'ghost ball directly behind the object ball; a cut shot has it off to one side, and the sharper ' +
-          'the cut, the further off to the side it sits.',
+          'The two balls touch at one point, and the object ball leaves along the line through both ' +
+          'centers. On a cut, do not aim the center of the cue ball at the contact point. That hits ' +
+          'the ball too full.',
       },
-      { kind: 'h', text: 'Fractional aiming' },
+      { kind: 'h', text: 'How much of the ball to hit' },
       {
         kind: 'p',
         text:
-          'Players often describe a cut by how much of the object ball’s face the cue ball strikes: a ' +
-          'full hit is dead straight, a three-quarter-ball hit is a shallow cut, a half-ball hit is the ' +
-          'classic 30-degree cut, and a quarter-ball hit is a thin cut where only a sliver of the ball is ' +
-          'struck. Fullness follows a clean formula: fullness equals 1 minus the sine of the cut angle. ' +
-          'That is worth memorizing in rough form, since a half-ball hit at 30 degrees is the single most ' +
-          'useful mental anchor in the whole system. This app’s shooter’s view shows the live cut ' +
-          'angle and fullness for the shot you have set up, so you can compare what you are picturing ' +
-          'against the actual numbers.',
+          'You can also describe a cut by how much of the object ball the cue ball covers as you ' +
+          'look along the aim line.',
       },
-      { kind: 'h', text: 'Sighting with your dominant eye' },
       {
-        kind: 'p',
-        text:
-          'Once you have found the ghost ball, line up your dominant eye directly over the cue and over ' +
-          'the shot line before you settle into your final stance. If your dominant eye is off to one side ' +
-          'of the cue, your brain will compensate by aiming slightly crooked without you noticing, and the ' +
-          'miss will look mysterious even though the cause is simple.',
+        kind: 'list',
+        items: [
+          'Full: straight in. Aim center to center.',
+          'Three-quarter ball: about a 14° cut. Aim halfway between the center and the edge.',
+          'Half ball: a 30° cut. Aim the center of the cue ball at the edge of the object ball.',
+          'Quarter ball: about a 49° cut. Aim outside the edge by half a ball radius.',
+          'Eighth ball: about a 61° cut. Aim outside the edge by three quarters of a ball radius.',
+        ],
       },
       {
         kind: 'p',
         text:
-          'The Cut Shots lessons in this app step through 15, 30, 45, and 60-degree cuts in order, each ' +
-          'one thinner than the last, which is the fastest way to build the ghost-ball picture into muscle ' +
-          'memory. Start there once the idea makes sense on paper.',
+          'Start with the half-ball hit, since the edge is easy to see. Then judge other cuts as ' +
+          'thinner or fuller than that.',
+      },
+      { kind: 'h', text: 'Why a good aim can still miss' },
+      {
+        kind: 'p',
+        text:
+          'The balls rub as they touch, and that drags the object ball slightly toward the cue ' +
+          'ball’s line. This is called throw. It makes a cut come out a little full, so aim slightly ' +
+          'thinner, most of all on slow cuts near half ball. The spin article says more.',
+      },
+      {
+        kind: 'p',
+        text:
+          'The Cut Shots lessons go through 15°, 30°, 45° and 60° cuts in order.',
       },
     ],
     relatedShotIds: ['cut-15', 'cut-30'],
@@ -280,56 +297,112 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
   {
     id: 'spin-explained',
     title: 'Spin, explained simply',
-    blurb: 'What follow, draw, and english actually do, and why the tip contact point is the whole story.',
+    blurb: 'What follow, draw and english do, and what the cloth does to them.',
     body: [
       {
         kind: 'p',
         text:
-          'Every kind of spin comes from one thing: where the tip strikes the cue ball. This app’s ' +
-          'spin control is exactly that: a small target on the cue ball’s face, where up means the ' +
-          'follow label, down means draw, and left and right mean english on that side. Center of the face ' +
-          'is a plain, spin-free hit.',
+          'Spin comes from where the tip hits the cue ball. High gives follow, low gives draw, and ' +
+          'left or right gives english, which is sidespin.',
       },
-      { kind: 'h', text: 'Follow and draw (vertical spin)' },
       {
         kind: 'p',
         text:
-          'Strike above center and you get follow, or topspin: the cue ball keeps rolling forward after it ' +
-          'hits the object ball, continuing down the object ball’s general direction instead of ' +
-          'stopping. Strike below center and you get draw, or backspin: the cue ball grips the cloth and ' +
-          'rolls back toward where it came from after contact. Strike dead center and you get stun: no ' +
-          'vertical spin at all, so the cue ball departs along the tangent line, 90 degrees from the object ' +
-          'ball’s path, and holds there until friction gradually rolls it forward.',
+          'Stay within half the distance from the center to the edge, in any direction. Past that, ' +
+          'the tip is likely to slip off, which is a miscue.',
       },
-      { kind: 'h', text: 'Left and right english (side spin)' },
+      { kind: 'h', text: 'The cloth changes spin' },
       {
         kind: 'p',
         text:
-          'Strike left or right of center and the cue ball spins sideways around its vertical axis. This ' +
-          'does two things: it changes how the cue ball rebounds off a cushion, adding or subtracting angle ' +
-          'depending on which side you strike, and it very slightly changes how the object ball departs at ' +
-          'contact, an effect called throw. English is a fine-tuning tool for position play once you have ' +
-          'the basics down. It is not something you need on most shots.',
+          'A cue ball hit in the center starts out sliding. The cloth rubs on it and it begins to ' +
+          'roll forward. Backspin wears off the same way: first it fades to a slide, then it turns ' +
+          'to roll.',
+      },
+      {
+        kind: 'p',
+        text:
+          'So what matters is the spin the cue ball has when it reaches the object ball, not the ' +
+          'spin you gave it.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'Close or firm: the cue ball arrives with most of its spin.',
+          'Far or soft: the cue ball has time to roll, wherever you hit it.',
+        ],
+      },
+      { kind: 'h', text: 'Follow, draw and stop' },
+      {
+        kind: 'list',
+        items: [
+          'Follow: the cue ball is rolling or has topspin at contact, and goes on forward.',
+          'Draw: it still has backspin at contact, and comes back.',
+          'Stop: it is sliding with no roll at contact. On a straight shot it stops. On a cut this ' +
+            'is called stun, and the cue ball leaves almost square to the object ball’s path.',
+        ],
+      },
+      {
+        kind: 'p',
+        text:
+          'To stop the cue ball you usually hit below center. A center hit stops it only when the ' +
+          'balls are close or the shot is firm.',
+      },
+      { kind: 'h', text: 'English' },
+      {
+        kind: 'p',
+        text:
+          'English does most of its work at a cushion. Running english turns the ball the way it ' +
+          'would roll along the rail, so it comes off wider and keeps more speed. Reverse english ' +
+          'usually brings it off straighter and slower.',
+      },
+      {
+        kind: 'p',
+        text:
+          'With a level cue, english does not bend the cue ball’s path after it leaves the object ' +
+          'ball. It has two side effects before that.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'Squirt: the cue ball starts slightly to the side opposite your english. Hit right, and ' +
+            'it starts a little left.',
+          'Swerve: if the cue is tilted, the path then curves back toward the side you hit. Slow ' +
+            'shots curve sooner.',
+        ],
       },
       { kind: 'h', text: 'Throw' },
       {
         kind: 'p',
         text:
-          'Throw is the small extra push a cut shot gives the object ball beyond the pure geometric line, ' +
-          'caused by friction at the contact point. It shows up most on thin cuts and grows or shrinks ' +
-          'depending on which side spin you use: english on the side opposite the cut fights the throw, ' +
-          'english on the same side as the cut adds to it. It is a small effect, but on a thin cut it is ' +
-          'large enough to matter.',
+          'When the balls touch, friction drags the object ball toward the direction the cue ball’s ' +
+          'surface is moving. On a cut without english, that is toward the cue ball’s line, so the ' +
+          'shot comes out fuller than you aimed. Aim slightly thinner.',
       },
-      { kind: 'h', text: 'Learn center-ball first' },
+      {
+        kind: 'list',
+        items: [
+          'Largest: slow, sliding hits near half ball. The most you normally see is about 1 inch ' +
+            'for each foot the ball travels.',
+          'Smaller: firmer cuts, and shots with follow or draw.',
+          'Outside english, on the side away from the cut: the right amount cancels throw, and ' +
+            'more reverses it.',
+          'Inside english, on the same side as the cut: adds to throw on slight cuts. It never ' +
+            'cancels it.',
+        ],
+      },
       {
         kind: 'p',
         text:
-          'It is tempting to reach for spin on every shot once you know it exists, but every added spin ' +
-          'moves the contact point, changes the throw, and changes how the cue ball leaves the shot. Learn ' +
-          'to pot balls and control distance with a dead-center hit first. Once stun feels automatic, add ' +
-          'follow and draw for position, and only bring in english once you have a specific reason for it, ' +
-          'like curving off a rail or fighting throw on a precise cut.',
+          'A fresh chalk mark between the balls can cause much more throw than usual. Wipe the cue ' +
+          'ball when you have it in hand.',
+      },
+      { kind: 'h', text: 'What to learn first' },
+      {
+        kind: 'p',
+        text:
+          'Get your stroke steady. Then learn stop, follow and draw. Add english only when a shot ' +
+          'needs it, because every bit of it changes your aim.',
       },
     ],
     relatedShotIds: ['stop-shot', 'follow-shot', 'draw-shot'],
@@ -337,73 +410,201 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
 
   // ============================================================
   {
-    id: 'equipment-chalk',
-    title: 'Equipment & chalk',
-    blurb: 'Cue weight, tip care, when to chalk, and the table this app simulates.',
+    id: 'cue-ball-paths',
+    title: 'Where the cue ball goes',
+    blurb: 'How to predict the cue ball’s path after it hits a ball, and use it to avoid a scratch.',
     body: [
       {
         kind: 'p',
         text:
-          'You do not need expensive gear to play well, but understanding what the gear does helps you ' +
-          'get consistent results from whatever cue you pick up.',
+          'You can predict the cue ball’s path by asking one question: is it sliding, rolling or ' +
+          'spinning backward when it hits the object ball?',
       },
-      { kind: 'h', text: 'Cue weight and length' },
+      { kind: 'h', text: 'One idea, four shots' },
       {
         kind: 'p',
         text:
-          'Most cues weigh between 18 and 21 ounces; a standard cue runs about 58 inches long. A heavier ' +
-          'cue carries more momentum into the ball with less swing effort, which some players like for ' +
-          'power shots, while a lighter cue is easier to swing quickly and precisely on finesse shots. ' +
-          'There is no single correct weight. Try a few and notice which one lets your stroke feel loose ' +
-          'and repeatable rather than forced.',
+          'The cloth is always pushing the cue ball toward a forward roll. What it is doing at the ' +
+          'moment of contact decides the shot.',
       },
-      { kind: 'h', text: 'Tip hardness and care' },
+      {
+        kind: 'list',
+        items: [
+          'Stop: sliding with no roll, on a straight shot. The cue ball stops.',
+          'Stun: sliding with no roll, on a cut. The cue ball leaves almost square to the object ' +
+            'ball’s path.',
+          'Follow: rolling forward. The cue ball bends forward of the stun path.',
+          'Draw: still spinning backward. The cue ball bends back from the stun path.',
+        ],
+      },
       {
         kind: 'p',
         text:
-          'The tip is the only part of the cue that touches the ball, and its hardness changes how it ' +
-          'feels at contact. A softer tip holds the ball a fraction of a second longer and is more ' +
-          'forgiving on off-center hits, but wears down and mushrooms faster. A harder tip transfers energy ' +
-          'more crisply and holds its shape longer, but punishes an off-center hit more sharply. Keep the ' +
-          'tip shaped like a gentle dome rather than flat; a flat tip is more prone to miscuing on anything ' +
-          'but a dead-center hit.',
+          'A longer or softer shot gives the cloth more time. To keep the cue ball sliding, hit ' +
+          'lower or firmer as the distance grows.',
       },
-      { kind: 'h', text: 'Chalking' },
+      { kind: 'h', text: 'The 90° rule: sliding' },
       {
         kind: 'p',
         text:
-          'Chalk puts friction on the tip so it grips the cue ball at contact instead of sliding off, which ' +
-          'is what causes a miscue. Chalk up every shot or two, more often on shots using heavy spin, since ' +
-          'chalk wears off faster on off-center hits. Twist the cube gently onto the tip rather than ' +
-          'grinding it in; a light touch coats the tip evenly, while heavy grinding wastes chalk and can ' +
-          'wear the tip down unevenly.',
+          'If the cue ball is sliding at contact, it leaves at 90° to the object ball’s path. That ' +
+          'direction is called the tangent line. It works for any cut. Expect the path to be a few ' +
+          'degrees forward of it.',
       },
-      { kind: 'h', text: 'House cue vs your own cue' },
+      {
+        kind: 'list',
+        items: [
+          'Find the ghost ball, the spot the cue ball fills at contact.',
+          'Look from there to the pocket. That is the object ball’s path.',
+          'Turn a right angle from that path, to the side the cue ball will go. That is the ' +
+            'tangent line.',
+        ],
+      },
+      { kind: 'h', text: 'The 30° rule: rolling' },
       {
         kind: 'p',
         text:
-          'A house cue at a public table can be perfectly playable, but the tip, straightness, and weight ' +
-          'vary from cue to cue, and a warped one will fight you on every stroke. Roll a house cue on the ' +
-          'table before you play with it; if it wobbles, pick another. A cue you own stays consistent, which ' +
-          'is worth a lot once your fundamentals are solid enough to notice the difference.',
+          'If the cue ball is rolling at contact, it leaves at about 30° from the line it came in ' +
+          'on. Note that this is measured from the cue ball’s own line, not from the object ball’s ' +
+          'path.',
       },
-      { kind: 'h', text: 'Gloves and hand powder' },
       {
         kind: 'p',
         text:
-          'Some players wear a glove on the bridge hand, or use hand powder, so the cue slides smoothly ' +
-          'through the bridge instead of catching on a sweaty hand. Neither is required. Try one only if a ' +
-          'sticky bridge is actually giving you trouble.',
+          'It works for any hit from quarter ball to three-quarter ball, which covers a great many ' +
+          'shots. At half ball it is about 34°. Fuller and thinner hits than that range turn the cue ' +
+          'ball less.',
       },
-      { kind: 'h', text: 'Table size and cloth speed' },
+      {
+        kind: 'list',
+        items: [
+          'Make a relaxed V with your first two fingers, like a peace sign. For most people that ' +
+            'is close to 30°.',
+          'Hold it over the ghost ball and point one finger along the line the cue ball is ' +
+            'traveling.',
+          'Turn your hand so the other finger is on the side the cue ball will go. That finger ' +
+            'shows its path.',
+        ],
+      },
+      { kind: 'h', text: 'In between' },
       {
         kind: 'p',
         text:
-          'This app simulates a 9-foot table, the standard size used in most serious competition; bar tables ' +
-          'are commonly 7 feet, and 8-foot tables sit in between. A bigger table demands more accurate long ' +
-          'shots and firmer pace on position play. Cloth speed matters too: newer, faster cloth carries a ' +
-          'ball farther on the same stroke than an older, slower cloth, so the first few shots on an ' +
-          'unfamiliar table are as much about calibrating your speed as anything else.',
+          'A cue ball that has only started to roll goes between the two lines. If you cannot tell ' +
+          'which it will be, plan for anything between them.',
+      },
+      { kind: 'h', text: 'What speed changes' },
+      {
+        kind: 'p',
+        text:
+          'The cue ball always sets off along the tangent line, then bends as its spin takes hold. ' +
+          'On a firm shot it runs farther along the tangent line before it bends. The final ' +
+          'direction can be the same, but the whole path is shifted over.',
+      },
+      {
+        kind: 'p',
+        text:
+          'Speed also changes what arrives. A soft shot from far away will be rolling almost ' +
+          'wherever you hit it.',
+      },
+      { kind: 'h', text: 'Use it at the table' },
+      {
+        kind: 'list',
+        items: [
+          'Before you get down, find both lines: tangent for sliding, 30° for rolling.',
+          'See if either one leads to a pocket. That is your scratch.',
+          'Choose the line that is safe or that leads toward your next ball.',
+          'For the tangent line, hit low enough or firm enough to keep the cue ball sliding. For ' +
+            'the 30° line, hit above center or play softly.',
+          'Watch where the cue ball goes. If it was forward of your line, it had more roll than ' +
+            'you thought.',
+        ],
+      },
+      {
+        kind: 'p',
+        text:
+          'On a long, soft shot you get the 30° line wherever you hit the ball, because it has time ' +
+          'to roll. Try the same cut both ways and mark where the cue ball finishes.',
+      },
+    ],
+    relatedShotIds: ['stun-run-through', 'rolling-30', 'stop-shot', 'cut-30', 'force-follow', 'draw-position', 'carom-tangent'],
+  },
+
+  // ============================================================
+  {
+    id: 'equipment-chalk',
+    title: 'Equipment & chalk',
+    blurb: 'Choosing a cue, looking after the tip, chalking, and what the table changes.',
+    body: [
+      {
+        kind: 'p',
+        text:
+          'You do not need expensive gear. You need a straight cue, a tip in good shape and chalk.',
+      },
+      { kind: 'h', text: 'Cue weight' },
+      {
+        kind: 'p',
+        text:
+          'Use the weight that feels most comfortable. A 19-ounce cue is common and a good place to ' +
+          'start. A heavier cue gives the ball more speed for the same cue speed, but it is harder ' +
+          'to swing fast. Pick one and stay with it.',
+      },
+      { kind: 'h', text: 'The tip' },
+      {
+        kind: 'list',
+        items: [
+          'Shape: keep it rounded, about the curve of a dime. A rounded tip is better for hits ' +
+            'away from center.',
+          'Hardness: this does not change how much spin you can get. A soft tip holds chalk better ' +
+            'and gives slightly less speed. A hard tip lasts longer.',
+        ],
+      },
+      { kind: 'h', text: 'Chalk' },
+      {
+        kind: 'p',
+        text:
+          'Chalk helps the tip grip the ball. Without it, the tip slips off on anything far from ' +
+          'center.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'Chalk before every shot.',
+          'Look at the tip and check that all of it is covered. Many players brush the chalk on ' +
+            'instead of grinding the cube around.',
+          'Wipe chalk marks off the cue ball when you have it in hand. A mark between two balls ' +
+            'can throw a shot off line.',
+        ],
+      },
+      {
+        kind: 'p',
+        text:
+          'If you still miscue, you are probably hitting too far from center.',
+      },
+      { kind: 'h', text: 'Using a house cue' },
+      {
+        kind: 'list',
+        items: [
+          'Look along it, or roll it on the table, to check that it is straight.',
+          'Check that the tip is rounded, firmly attached and takes chalk.',
+          'Pick one that slides easily through your bridge hand. If your hand is sticky, a glove ' +
+            'can help.',
+        ],
+      },
+      { kind: 'h', text: 'Reading the table' },
+      {
+        kind: 'p',
+        text:
+          'This app shows a 9-foot table, with a playing surface of 100 by 50 inches. An 8-foot ' +
+          'table is 92 by 46. Many bar tables are 7 feet.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'Slick cloth, often new: the cue ball slides farther before it rolls, so draw is easier.',
+          'Cushions: they differ from table to table. Shoot a few banks to see how yours come off.',
+          'Speed: roll a ball up the table and back before you play, and see how far it goes.',
+        ],
       },
     ],
   },
@@ -412,59 +613,107 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
   {
     id: 'etiquette-rules',
     title: 'Etiquette & rules basics',
-    blurb: 'The fouls every beginner should know, how to behave at the table, and the basics of racking.',
+    blurb: 'Common fouls, how to behave at the table, and how to rack.',
     body: [
       {
         kind: 'p',
         text:
-          'Most pool rules exist to keep the game fair when nobody is watching every shot closely. Learn ' +
-          'the common fouls, and the etiquette that goes with them, before you play anywhere with other ' +
-          'people.',
+          'Rules differ. This article names two sets: WPA, the world rules, and CSI, which runs the ' +
+          'BCAPL and USAPL leagues. Bars, homes and other leagues have their own, so agree on the ' +
+          'rules before you start.',
       },
       { kind: 'h', text: 'Common fouls' },
       {
+        kind: 'p',
+        text:
+          'In both sets, the usual penalty is ball in hand: your opponent places the cue ball ' +
+          'anywhere on the table. Fouls on the break can be different.',
+      },
+      {
         kind: 'list',
         items: [
-          'Scratch: the cue ball falls into a pocket. Play passes to the opponent, usually with ball in ' +
-            'hand (they can place the cue ball anywhere before their shot).',
-          'No rail after contact: after the cue ball hits an object ball, either a ball must be pocketed or ' +
-            'some ball must reach a cushion, or it is a foul.',
-          'Touching a ball: nudging any ball with your hand, clothing, or the cue outside of a legal stroke ' +
-            'is a foul, even if it was an accident.',
-          'Wrong ball first: hitting a ball other than the one you are legally on (an opponent’s ball, ' +
-            'or the wrong group in 8-ball) before your own ball is a foul.',
-          'Double hit or push shot: striking the cue ball twice in one stroke, usually from being too close ' +
-            'to the object ball, is a foul in most rule sets.',
+          'Scratch: the cue ball goes into a pocket.',
+          'Wrong ball first: the cue ball hits a ball you are not allowed to hit first.',
+          'No rail: after the cue ball hits a legal ball, some ball must be potted or reach a ' +
+            'rail. It can be the cue ball or any other ball.',
+          'Double hit: the tip hits the cue ball twice. This happens easily when the cue ball is ' +
+            'very close to the object ball.',
+          'Ball off the table: knocking the cue ball or an object ball off the table.',
         ],
       },
-      { kind: 'h', text: 'Table manners' },
+      { kind: 'h', text: 'Where the two sets differ' },
+      {
+        kind: 'list',
+        items: [
+          'Touching a ball by accident: under WPA, touching any ball is a foul. Under CSI, ' +
+            'touching the cue ball is a foul, but moving one object ball is not, unless it affects ' +
+            'the shot.',
+          'A ball frozen to a rail: under WPA, it counts as reaching a rail if it leaves that rail ' +
+            'and comes back. Under CSI, it has to reach a different rail or touch another ball ' +
+            'first.',
+        ],
+      },
+      { kind: 'h', text: '8-ball' },
       {
         kind: 'p',
         text:
-          'Stay out of your opponent’s eyeline and out of their way while they are down on a shot; ' +
-          'wait until they have finished before moving around the table. Do not lean or sit on the rails, ' +
-          'since it can throw off the cloth and cushions over time. Call your pocket clearly when the rules ' +
-          'you are playing require it, and if there is a dispute about a foul or a ball’s position, ' +
-          'settle it calmly before playing on rather than after the next shot has changed the table.',
+          'One player has the solids (1 to 7) and the other the stripes (9 to 15). Pot your whole ' +
+          'group, then the 8. The table is open after the break, which means groups are not decided ' +
+          'until someone legally pots a ball.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'Calling shots: under both sets, you name the ball and pocket when the shot is not ' +
+            'obvious. CSI says banks, kicks and combinations are never obvious.',
+          'The 8 on the break: this does not win or lose under either set. The breaker can have ' +
+            'the 8 put back on its spot or break again. If the breaker also fouled, the opponent can ' +
+            'break again or take ball in hand with the 8 back on its spot. Under WPA the cue ball ' +
+            'must then go behind the head string, and under CSI it can go anywhere.',
+          'Losing on the 8: you lose if you pot it too early, pot it on a foul, pot it in the ' +
+            'wrong pocket or knock it off the table. The break is an exception.',
+        ],
+      },
+      { kind: 'h', text: '9-ball' },
+      {
+        kind: 'p',
+        text:
+          'The cue ball must hit the lowest-numbered ball first. You do not have to pot the balls in ' +
+          'order. Potting the 9 on a legal shot wins, even by a combination.',
+      },
+      {
+        kind: 'p',
+        text:
+          'Push out: on the shot right after the break, a player may say “push out” and play the cue ' +
+          'ball anywhere, without having to hit a ball or a rail. The opponent then chooses who ' +
+          'shoots next. Both sets have this rule.',
       },
       { kind: 'h', text: 'Racking' },
       {
         kind: 'p',
         text:
-          'Whatever the game, the rack should be as tight as you can get it: balls frozen against each ' +
-          'other with no gaps, since a loose rack breaks unpredictably and unfairly. Use the triangle (or ' +
-          'the diamond rack in some 9-ball rooms), press the balls together from behind, and lift the ' +
-          'frame straight up without disturbing the pack.',
+          'Press the balls together so they all touch, then lift the rack away without moving them. ' +
+          'The foot spot is the marked spot at the end where you rack.',
       },
-      { kind: 'h', text: '8-ball and 9-ball differences' },
       {
-        kind: 'p',
-        text:
-          'In 8-ball, players split into solids and stripes after the break and must pocket their whole ' +
-          'group before legally shooting the 8-ball; in 9-ball, everyone shoots at whatever the lowest ' +
-          'numbered ball on the table is, in order, and the game ends when the 9-ball drops legally, even on ' +
-          'a combination. The fundamentals covered here, fouls, table manners, tight racking, apply the same ' +
-          'way in both games; only the pocketing order changes.',
+        kind: 'list',
+        items: [
+          '8-ball: a triangle with the front ball on the foot spot and the 8 in the middle of the ' +
+            'third row. Put a solid in one back corner and a stripe in the other.',
+          '9-ball: a diamond with the 1 in front and the 9 in the middle. WPA puts the 9 on the ' +
+            'foot spot. CSI puts the 1 there.',
+        ],
+      },
+      { kind: 'h', text: 'Table manners' },
+      {
+        kind: 'list',
+        items: [
+          'Stand still and out of the shooter’s line of sight.',
+          'Wait for every ball to stop before you shoot. Shooting while a ball is moving is a ' +
+            'foul.',
+          'If a hit looks close, agree before the shot on someone to watch it.',
+          'Keep drinks and chalk dust off the cloth, and do not sit on the rails.',
+        ],
       },
     ],
   },
@@ -473,124 +722,116 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
   {
     id: 'glossary',
     title: 'Glossary',
-    blurb: 'Twenty-five terms you will hear at any pool table, defined plainly.',
+    blurb: 'Thirty terms you will hear at a pool table, in plain words.',
     body: [
-      { kind: 'term', term: 'Cue ball', def: 'The white ball you strike directly with the cue tip.' },
-      { kind: 'term', term: 'Object ball', def: 'Any ball other than the cue ball that you are trying to pocket.' },
-      { kind: 'term', term: 'Pocket', def: 'One of the six openings around the table that balls drop into.' },
-      { kind: 'term', term: 'Rail / cushion', def: 'The cushioned edge running around the inside of the table that balls bounce off.' },
-      { kind: 'term', term: 'Diamond', def: 'One of the small inlaid markers along the rails, used as reference points for aiming banks and kicks.' },
-      { kind: 'term', term: 'Kitchen', def: 'The area behind the head string, where the cue ball starts on the break in many games.' },
-      { kind: 'term', term: 'Break', def: 'The opening shot of a game, which scatters the racked balls.' },
-      { kind: 'term', term: 'Rack', def: 'Both the triangular frame used to arrange the balls and the tight cluster of balls itself before the break.' },
-      { kind: 'term', term: 'Cut shot', def: 'A shot where the cue ball strikes the object ball off-center, sending it off at an angle rather than straight ahead.' },
-      { kind: 'term', term: 'Bank', def: 'A shot where the object ball is aimed off one or more cushions on its way to the pocket.' },
-      { kind: 'term', term: 'Kick', def: 'A shot where the cue ball itself bounces off one or more cushions before reaching the object ball.' },
-      { kind: 'term', term: 'Carom', def: 'A shot where the cue ball or an object ball glances off one ball and continues on into another.' },
-      { kind: 'term', term: 'Combination', def: 'A shot where the cue ball drives one object ball into a second object ball, which is the one that pockets.' },
-      { kind: 'term', term: 'English', def: 'Side spin applied by striking the cue ball left or right of center, which affects both cushion rebounds and throw.' },
-      { kind: 'term', term: 'Follow', def: 'Topspin from striking above center, which keeps the cue ball rolling forward after contact.' },
-      { kind: 'term', term: 'Draw', def: 'Backspin from striking below center, which pulls the cue ball back after contact.' },
-      { kind: 'term', term: 'Stun', def: 'A dead-center hit with no vertical spin, sending the cue ball off along the tangent line after contact.' },
-      { kind: 'term', term: 'Tangent line', def: 'The line, 90 degrees from the object ball’s departure path, that a stunned cue ball follows right after contact.' },
-      { kind: 'term', term: 'Ghost ball', def: 'The imaginary position the cue ball’s center must reach at contact to send the object ball where you want it.' },
-      { kind: 'term', term: 'Throw', def: 'A small extra deflection of the object ball’s path caused by friction at contact, influenced by cut angle and side spin.' },
-      { kind: 'term', term: 'Squirt / deflection', def: 'Sideways cue-ball movement at the moment of the tip strike, caused by english pushing the ball slightly off the aimed line.' },
-      { kind: 'term', term: 'Position play / shape', def: 'Controlling where the cue ball ends up after a shot so the next shot is easy.' },
-      { kind: 'term', term: 'Safety', def: 'A defensive shot played to leave your opponent with no good option, rather than to pocket a ball yourself.' },
-      { kind: 'term', term: 'Scratch', def: 'A foul where the cue ball falls into a pocket.' },
-      { kind: 'term', term: 'Run out', def: 'Pocketing every ball you need, in order, without missing or giving up your turn.' },
-      { kind: 'term', term: 'Miscue', def: 'A mis-hit where the tip slides off the cue ball instead of gripping it, usually from too little chalk or too extreme a spin.' },
+      { kind: 'term', term: 'Cue ball', def: 'The white ball, the one you hit with the cue.' },
+      { kind: 'term', term: 'Object ball', def: 'Any ball other than the cue ball. Often it means the one you are trying to pot.' },
+      { kind: 'term', term: 'Pocket', def: 'One of the six openings the balls drop into. There are four corner pockets and two side pockets.' },
+      { kind: 'term', term: 'Rail / cushion', def: 'The raised edge around the table. The cushion is the rubber part the balls bounce off, and its front edge is called the nose.' },
+      { kind: 'term', term: 'Diamond', def: 'One of the marks along the rails, also called a sight. They sit a few inches behind the nose of the cushion, so aiming at a diamond is not the same as aiming at the nose in front of it.' },
+      { kind: 'term', term: 'Kitchen', def: 'The quarter of the table at the end you break from. The line that marks it off is the head string.' },
+      { kind: 'term', term: 'Break', def: 'The first shot of a game, which scatters the racked balls.' },
+      { kind: 'term', term: 'Rack', def: 'The frame used to set up the balls, the group of balls it makes, or one game.' },
+      { kind: 'term', term: 'Cut shot', def: 'A shot where the cue ball hits the object ball off center, so the two leave in different directions.' },
+      { kind: 'term', term: 'Bank', def: 'A shot where the object ball hits a rail on its way to the pocket.' },
+      { kind: 'term', term: 'Kick', def: 'A shot where the cue ball hits a rail before it hits an object ball.' },
+      { kind: 'term', term: 'Long / short', def: 'How a ball comes off a rail. Long means wider than the mirror angle, and short means straighter back.' },
+      { kind: 'term', term: 'Carom', def: 'A shot where a ball glances off one ball and goes on to hit another ball or a pocket.' },
+      { kind: 'term', term: 'Combination', def: 'A shot where the cue ball sends one object ball into another to pot it.' },
+      { kind: 'term', term: 'English', def: 'Sidespin, from hitting the cue ball left or right of center. It mainly changes how the ball comes off a rail.' },
+      { kind: 'term', term: 'Running english', def: 'Sidespin that turns the ball the way it would roll along the rail. The ball comes off wider and keeps more speed. The opposite is reverse english.' },
+      { kind: 'term', term: 'Follow', def: 'A shot where the cue ball is rolling or has topspin when it hits, so it goes on forward.' },
+      { kind: 'term', term: 'Draw', def: 'A shot where the cue ball still has backspin when it hits, so it comes back.' },
+      { kind: 'term', term: 'Natural roll', def: 'Rolling with no sliding. A cue ball reaches this on its own if it travels far enough.' },
+      { kind: 'term', term: 'Stun', def: 'A hit where the cue ball is sliding, with no forward or backward roll, at contact. On a straight shot it stops. On a cut it leaves near the tangent line.' },
+      { kind: 'term', term: 'Tangent line', def: 'The line at 90° to the object ball’s path, starting from the ghost ball. A sliding cue ball leaves close to it.' },
+      { kind: 'term', term: '30° rule', def: 'A rolling cue ball leaves at about 30° from the line it came in on, for hits from quarter ball to three-quarter ball.' },
+      { kind: 'term', term: 'Ghost ball', def: 'The spot the cue ball must fill at contact to send the object ball where you want.' },
+      { kind: 'term', term: 'Throw', def: 'A small change in the object ball’s direction, caused by friction between the balls. On a plain cut it makes the shot come out fuller.' },
+      { kind: 'term', term: 'Squirt / deflection', def: 'The cue ball starting off slightly to the side opposite your english.' },
+      { kind: 'term', term: 'Position play / shape', def: 'Choosing where the cue ball stops so the next shot is easy.' },
+      { kind: 'term', term: 'Safety', def: 'A shot meant to leave your opponent a hard shot, not to pot a ball.' },
+      { kind: 'term', term: 'Scratch', def: 'Putting the cue ball in a pocket, which is a foul.' },
+      { kind: 'term', term: 'Run out', def: 'Potting all the balls you need without missing a turn.' },
+      { kind: 'term', term: 'Miscue', def: 'A bad hit where the tip slips off the cue ball. The usual causes are hitting too far from center and poor chalking.' },
     ],
   },
 
   // ============================================================
   {
     id: 'practice-path',
-    title: 'From beginner to pro: a practice path',
-    blurb: 'A staged roadmap through the fundamentals, mapped to the lesson categories in this app.',
+    title: 'A practice path',
+    blurb: 'What to learn first, and which lessons in this app go with each stage.',
     body: [
       {
         kind: 'p',
         text:
-          'Pool skills stack on top of each other. Trying to learn banks before you can control a stop ' +
-          'shot just means you are guessing at two things at once. Work through these stages roughly in ' +
-          'order, and do not rush past one until it is boring rather than difficult.',
+          'Work through these stages roughly in order. Move on when you can do a stage most of the ' +
+          'time, and come back to earlier ones to warm up.',
       },
-      { kind: 'h', text: '1. Stance and stroke drills' },
+      { kind: 'h', text: '1. A straight stroke' },
       {
         kind: 'p',
         text:
-          'Before worrying about potting anything, hit the cue ball dead straight into a rail and back, ' +
-          'over and over, checking that your stance stays still and your stroke swings on a true line. This ' +
-          'is unglamorous work, but every shot in the game inherits whatever is wrong with your stroke.',
+          'Put the cue ball in the middle of the kitchen, the end you break from. Shoot it straight ' +
+          'up the table so it comes back to your tip. If it comes back to one side, you either aimed ' +
+          'off line or hit it left or right of center.',
       },
-      { kind: 'h', text: '2. Stop shot mastery' },
+      { kind: 'h', text: '2. Stop shots' },
       {
         kind: 'p',
         text:
-          'Move to straight-in shots struck dead center and learn to make the cue ball stop cold at ' +
-          'contact. The Fundamentals category in this app, starting with the Stop Shot lesson, is built ' +
-          'exactly for this stage.',
+          'Learn to stop the cue ball on a short, straight shot. Then move back and hit lower or ' +
+          'firmer to keep it sliding. Use the Stop Shot lesson, then the Stop ladder in the Practice ' +
+          'section to find the longest distance you can do it from.',
       },
-      { kind: 'h', text: '3. Cuts at growing angles' },
+      { kind: 'h', text: '3. Cuts' },
       {
         kind: 'p',
         text:
-          'Add angle. Work through shallow cuts first and progress to thinner ones, building the ghost-ball ' +
-          'picture until it is automatic rather than calculated. The Cut Shots category runs through exactly ' +
-          'this progression, from a 15-degree cut up to a thin 60-degree cut.',
+          'Use the Cut Shots lessons in order: 15°, 30°, 45°, 60°. Say how much of the ball you plan ' +
+          'to hit before each shot, then see whether you were right.',
       },
-      { kind: 'h', text: '4. Follow and draw distance control' },
+      { kind: 'h', text: '4. Follow and draw' },
       {
         kind: 'p',
         text:
-          'Bring vertical spin back in, this time focused on how far the cue ball travels afterward rather ' +
-          'than just making the shot. The Follow Shot and Draw Shot lessons, and the Draw for Position lesson ' +
-          'in Spin & English, are the right place to drill this.',
+          'Pick a spot for the cue ball before each shot and see how close you get. Use the Follow ' +
+          'Shot, Draw Shot and Draw for Position lessons. The Follow ladder and Draw ladder in the ' +
+          'Practice section show how far away you can keep control.',
       },
-      { kind: 'h', text: '5. English and rail play' },
+      { kind: 'h', text: '5. Where the cue ball goes' },
       {
         kind: 'p',
         text:
-          'Add side spin, both for controlling how the object ball throws on a cut and for steering the cue ' +
-          'ball off a cushion into a useful position. The rest of the Spin & English category covers both ' +
-          'sides of this.',
+          'Read “Where the cue ball goes” and learn the 90° and 30° rules. Then play Stun and the ' +
+          'Tangent Line and The 30° Rule from the same setup. From here on, call the cue ball’s path before every shot.',
       },
-      { kind: 'h', text: '6. Banks and kicks' },
+      { kind: 'h', text: '6. English' },
       {
         kind: 'p',
         text:
-          'Once straight shots, cuts, and spin are solid, learn the mirror system and apply it to shots that ' +
-          'bounce the object ball off a rail, then to shots where the cue ball itself has to bank first. The ' +
-          'Bank Shots and Kick Shots categories cover this in increasing distance and difficulty.',
+          'Add sidespin once your stop, follow and draw are steady. Start with a small amount and ' +
+          'watch what it does at the rail and to your aim. Use the two english lessons in Spin & ' +
+          'English.',
       },
-      { kind: 'h', text: '7. Position play and patterns' },
+      { kind: 'h', text: '7. Banks and kicks' },
       {
         kind: 'p',
         text:
-          'Start thinking a shot or two ahead: where the object ball goes, and where the cue ball ends up ' +
-          'for the next one. The Advanced category, including the combination and tangent-line carom ' +
-          'lessons, starts asking you to plan more than one ball at a time.',
+          'Start each one from the mirror line, then learn how your table differs from it. Keep the ' +
+          'speed the same while you learn. Use the Bank Shots and Kick Shots lessons.',
       },
-      { kind: 'h', text: '8. Competitive play' },
+      { kind: 'h', text: '8. Playing a table' },
       {
         kind: 'p',
         text:
-          'Bring everything together under real conditions: a full rack, an opponent, safeties, and the ' +
-          'pressure of a shot that actually matters. At this stage the drills stop being separate skills and ' +
-          'start being one continuous read of the table.',
+          'Throw out three balls and take ball in hand. Plan the order and where the cue ball should ' +
+          'stop each time, then try to run them. Add a ball when you can do it often. The Advanced ' +
+          'lessons add combinations, caroms and balls frozen to a rail.',
       },
     ],
-    relatedShotIds: [
-      'stop-shot',
-      'cut-15',
-      'draw-position',
-      'outside-english-cut',
-      'bank-cross-side',
-      'kick-one-rail',
-      'combo-basic',
-    ],
+    relatedShotIds: ['stop-shot', 'cut-15', 'draw-position', 'stun-run-through', 'outside-english-cut', 'bank-cross-side', 'kick-one-rail', 'combo-basic'],
   },
 ];
 

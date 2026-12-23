@@ -1062,6 +1062,277 @@ button {
   border-color: var(--focus);
 }
 
+/* ---------- practice: log cards and plan page ---------- */
+
+.practice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.practice-card p,
+.practice-notice p,
+.practice-moved p {
+  margin: 0;
+}
+
+.practice-card h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.practice-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+
+.practice-setup {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practice-help,
+.practice-dim {
+  color: var(--text-dim);
+}
+
+.practice-log-row,
+.practice-count,
+.practice-actions,
+.practice-moved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.practice-moved p {
+  flex: 1 1 160px;
+}
+
+.practice-actions:empty {
+  display: none;
+}
+
+.practice-count {
+  flex-wrap: nowrap;
+}
+
+.practice-count output {
+  min-width: 1.3em;
+  text-align: right;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-count .speed-select {
+  margin: 0;
+}
+
+.practice-card .stepper-btn,
+.practice-log-row .btn {
+  min-width: 44px;
+  height: 44px;
+}
+
+.practice-log-row .btn {
+  padding-inline: 12px;
+}
+
+.practice-save {
+  margin-left: auto;
+}
+
+.practice-card [aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.practice-last {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 44px to the finger without making the header that tall */
+.practice-last .btn {
+  min-height: 44px;
+  margin-block: -10px;
+  padding-inline: 12px;
+}
+
+.screen-on {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.screen-on input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--felt-light);
+}
+
+.screen-on small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.basics-article > .practice-card {
+  margin-top: 16px;
+}
+
+.ladder-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ladder-top .btn {
+  flex: none;
+  padding-inline: 12px;
+}
+
+.ladder-status {
+  outline-offset: 4px;
+}
+
+.ladder-position {
+  text-wrap: balance;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ladder-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ladder-buttons .btn {
+  min-height: 56px;
+  font-size: 17px;
+}
+
+.practice-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  border: 1px solid var(--warn);
+  border-radius: 6px;
+}
+
+.practice-trouble {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 15px;
+  text-align: left;
+  color: var(--warn);
+  background: var(--bg-card);
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.practice-page .basics-h {
+  margin: 22px 0 8px;
+}
+
+.practice-plan,
+.practice-history,
+.practice-history ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practice-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.practice-plan-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px;
+  font-size: 15px;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.practice-plan-btn:hover {
+  border-color: var(--felt-light);
+}
+
+.practice-plan-btn span,
+.practice-dim {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.practice-dim {
+  margin: 0 0 6px;
+}
+
+.practice-history > li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.practice-link {
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--focus);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.practice-history ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.practice-history ol li {
+  padding: 3px 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-card);
+  border-radius: 6px;
+}
+
 /* ---------- canvas zoom controls ---------- */
 
 .zoom-controls {
@@ -1265,39 +1536,7 @@ button {
   }
 
   .pager-btn {
-    width: 40px;
-    height: 40px;
     font-size: 20px;
-  }
-}
-
-/* On a phone the header carries a hamburger, the shot name and the pager. The
-   hamburger's label is the cheapest of the three to drop — the icon keeps its
-   accessible name — and the name gets the width back. */
-@media (max-width: 480px) {
-  /* The pips repeat what the Lesson card and the library already show; the shot's
-     name does not, so on a phone the name gets their width. */
-  .header-shot .pips {
-    display: none;
-  }
-
-  .nav-toggle-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .center-col {
-    gap: 8px;
-  }
-
-  .hint-bar {
-    margin: 0;
-    font-size: 11px;
   }
 
   /* the dock: sheet above, always-visible transport below */
@@ -1346,13 +1585,82 @@ button {
   }
 
   /* comfortable touch targets everywhere */
-  .btn {
+  .btn,
+  .view-tab,
+  .nav-toggle {
     min-height: 44px;
+  }
+
+  .nav-toggle {
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .drawer-close,
+  .pager-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .btn-small {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  /* 16px keeps iOS from zooming the page when a select takes focus */
+  .speed-select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  /* the logging buttons stay at the sheet's foot while the card scrolls */
+  .right-panel .ladder-buttons,
+  .right-panel .practice-log-row,
+  .right-panel .practice-moved {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: -4px -12px;
+    padding: 4px 12px;
+    background: var(--bg-card);
+    box-shadow: 0 -1px 0 var(--border);
+  }
+}
+
+/* On a phone the header carries a hamburger, the shot name and the pager. The
+   hamburger's label is the cheapest of the three to drop — the icon keeps its
+   accessible name — and the name gets the width back. */
+@media (max-width: 480px) {
+  /* The pips repeat what the Lesson card and the library already show; the shot's
+     name does not, so on a phone the name gets their width. */
+  .header-shot .pips {
+    display: none;
+  }
+
+  .nav-toggle-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .center-col {
+    gap: 8px;
+  }
+
+  .hint-bar {
+    margin: 0;
+    font-size: 11px;
+  }
+
+  .btn {
     padding: 10px 16px;
   }
 
   .btn-small {
-    min-height: 38px;
     padding: 8px 12px;
   }
 
@@ -1364,12 +1672,6 @@ button {
 
   .basics-related-link {
     min-height: 44px;
-  }
-
-  /* 16px keeps iOS from zooming the page when a select takes focus */
-  .speed-select {
-    min-height: 44px;
-    font-size: 16px;
   }
 
   .view-splitter {
@@ -1420,6 +1722,62 @@ button {
 
   .basics-footer {
     margin-top: 22px;
+  }
+}
+
+/* --- short phone: the ladder's cue ball position has to clear the stuck buttons --- */
+
+@media (max-width: 859px) and (max-height: 600px) {
+  .right-panel {
+    gap: 6px;
+  }
+
+  .sheet-head {
+    padding-block: 0;
+  }
+
+  .right-panel .practice-card {
+    padding-top: 8px;
+  }
+
+  .right-panel-tall {
+    max-height: calc(100dvh - 370px);
+  }
+}
+
+/* --- narrowest phone: the log row stays one line --- */
+
+@media (max-width: 340px) {
+  .practice-log-row,
+  .practice-count {
+    column-gap: 4px;
+  }
+
+  .practice-count .speed-select {
+    padding-inline: 2px;
+  }
+
+  .practice-log-row .btn {
+    padding-inline: 8px;
+  }
+}
+
+/* --- touch phone: pinch zooms, and buttons would cover the pocket corner --- */
+
+@media (max-width: 859px) and (pointer: coarse), (max-width: 1099px) and (max-height: 560px) and (pointer: coarse) {
+  .zoom-controls {
+    top: 6px;
+    right: 6px;
+    bottom: auto;
+  }
+
+  .zoom-btn:not(.zoom-reset) {
+    display: none;
+  }
+
+  .zoom-btn.zoom-reset {
+    min-width: 64px;
+    height: 44px;
   }
 }
 

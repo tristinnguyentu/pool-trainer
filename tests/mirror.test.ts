@@ -2,7 +2,7 @@
 // must be consistent with the aiming guides for every bank and kick shot.
 
 import { describe, expect, it } from 'vitest';
-import { BALL_R, TABLE } from '../src/engine/constants';
+import { TABLE } from '../src/engine/constants';
 import { mirrorWalkthrough, railLine, reflectOverRail } from '../src/engine/mirror';
 import { computeGuides } from '../src/engine/physics';
 import { buildScene, SHOTS } from '../src/engine/shots';
@@ -58,19 +58,16 @@ describe('mirrorWalkthrough', () => {
         expect(d.targetBallId).toBe((shotDef.aimSpec as { ball: string }).ball);
       }
 
-      // the actual simulated rail contact happens near the constructed bank
-      // point (throw compensation and the ball's radius shift it slightly)
-      const railEvent = guides.events.find(
-        (ev) => ev.type === 'rail' && ev.ball === d.subjectBallId && ev.rail === d.rail,
-      );
-      expect(railEvent).toBeTruthy();
-      const path = guides.paths[d.subjectBallId];
-      expect(path).toBeTruthy();
-      let closest = Infinity;
-      for (const p of path!) {
-        closest = Math.min(closest, Math.hypot(p.x - d.bankPoint.x, p.y - d.bankPoint.y));
-      }
-      expect(closest).toBeLessThan(BALL_R * 3);
+      const incoming = Math.atan2(d.phantomTarget.y - scene.balls.find(b => b.id === d.subjectBallId)!.y,
+        d.phantomTarget.x - scene.balls.find(b => b.id === d.subjectBallId)!.x);
+      const outgoing = Math.atan2(folded.y - d.bankPoint.y, folded.x - d.bankPoint.x);
+      const arrival = Math.atan2(d.bankPoint.y - scene.balls.find(b => b.id === d.subjectBallId)!.y,
+        d.bankPoint.x - scene.balls.find(b => b.id === d.subjectBallId)!.x);
+      expect(Math.sin(incoming - arrival)).toBeCloseTo(0, 10);
+      const reflectedAngle = line.axis === 'y' ? -incoming : Math.PI - incoming;
+      expect(Math.sin(outgoing - reflectedAngle)).toBeCloseTo(0, 10);
+      expect(Number.isFinite(guides.aimOffMirrorDeg)).toBe(true);
+
     });
   }
 

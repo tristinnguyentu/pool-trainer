@@ -10,6 +10,8 @@ interface SpinWidgetProps {
 }
 
 const PAD = 8;
+/** Full spin sits here, as a share of the face: past it the tip slips. */
+const LIMIT = 0.5;
 
 function clampToUnitCircle(sx: number, sy: number): Spin {
   const mag = Math.hypot(sx, sy);
@@ -24,6 +26,7 @@ export function SpinWidget({ spin, onChange, disabled = false, size = 110 }: Spi
 
   const center = size / 2;
   const radius = size / 2 - PAD;
+  const reach = radius * LIMIT;
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -66,9 +69,17 @@ export function SpinWidget({ spin, onChange, disabled = false, size = 110 }: Spi
     ctx.lineTo(center, center + radius);
     ctx.stroke();
 
+    // miscue limit
+    ctx.beginPath();
+    ctx.arc(center, center, reach, 0, Math.PI * 2);
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     // contact dot (sy>0 = follow/top => up on screen => negative canvas y)
-    const dotX = center + spin.sx * radius;
-    const dotY = center - spin.sy * radius;
+    const dotX = center + spin.sx * reach;
+    const dotY = center - spin.sy * reach;
     ctx.beginPath();
     ctx.arc(dotX, dotY, Math.max(5, size / 22), 0, Math.PI * 2);
     ctx.fillStyle = '#e6342f';
@@ -76,7 +87,7 @@ export function SpinWidget({ spin, onChange, disabled = false, size = 110 }: Spi
     ctx.lineWidth = 1;
     ctx.strokeStyle = '#7a1414';
     ctx.stroke();
-  }, [spin, disabled, size, center, radius]);
+  }, [spin, disabled, size, center, radius, reach]);
 
   useEffect(() => {
     draw();
@@ -89,11 +100,11 @@ export function SpinWidget({ spin, onChange, disabled = false, size = 110 }: Spi
       const rect = canvas.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
-      const sx = (x - center) / radius;
-      const sy = -(y - center) / radius;
+      const sx = (x - center) / reach;
+      const sy = -(y - center) / reach;
       onChange(clampToUnitCircle(sx, sy));
     },
-    [onChange, center, radius],
+    [onChange, center, reach],
   );
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {

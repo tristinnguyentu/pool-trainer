@@ -1,3 +1,4 @@
+import { cueSpeedMph } from '../engine/physics';
 import type { Spin } from '../engine/types';
 import type { PlaybackStatus } from './hooks/usePlayback';
 import { SpinWidget } from './SpinWidget';
@@ -35,7 +36,7 @@ function spinWords(spin: Spin): string {
   else if (spin.sy < -0.05) parts.push(`draw ${Math.round(-spin.sy * 100)}%`);
   if (spin.sx > 0.05) parts.push(`right english ${Math.round(spin.sx * 100)}%`);
   else if (spin.sx < -0.05) parts.push(`left english ${Math.round(-spin.sx * 100)}%`);
-  return parts.length ? parts.join(', ') : 'center ball, no spin';
+  return parts.length ? `${parts.join(', ')} of the limit` : 'center ball, no spin';
 }
 
 const blurAfterPointer = (e: React.PointerEvent<HTMLElement>) => {
@@ -65,6 +66,8 @@ export function ControlsPanel({
   showTransport = true,
   touch = false,
 }: ControlsPanelProps) {
+  const mph = cueSpeedMph(power);
+  const powerWord = mph < 2 ? 'soft' : mph <= 4 ? 'medium' : mph <= 7 ? 'firm' : 'powerful';
   const animating = status === 'playing';
   const speedSelect = <SpeedSelect speed={speed} onChange={onSpeedChange} />;
 
@@ -81,7 +84,7 @@ export function ControlsPanel({
       )}
 
       <label className="field">
-        <span className="field-label">Power: {Math.round(power * 100)}%</span>
+        <span className="field-label">Power: {powerWord}, {Math.round(mph)} mph</span>
         <input
           type="range"
           min={0}
@@ -97,7 +100,7 @@ export function ControlsPanel({
       <div className="field">
         <span className="field-label">Spin (where the tip strikes the cue ball)</span>
         <div className="spin-row">
-          <SpinWidget spin={spin} onChange={onSpinChange} disabled={animating} size={touch ? 132 : 110} />
+          <SpinWidget spin={spin} onChange={onSpinChange} disabled={animating} size={touch ? 164 : 132} />
           <div className="spin-side">
             <span className="spin-readout">{spinWords(spin)}</span>
             <button
