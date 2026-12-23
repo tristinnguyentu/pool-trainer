@@ -1,4 +1,4 @@
-import { BALL_R as R, CUSHIONS, POCKETS, clamp, clamp01, pocketAimPoint, reflectOverRail } from './constants';
+import { BALL_R as R, CUSHIONS, POCKETS, clamp, clamp01, pocketAimPoint, pocketById, reflectOverRail } from './constants';
 import type { AimSpec, Ball, Frame, Guides, RailName, Scene, SimEvent, SimResult, Spin, Vec2 } from './types';
 
 const G = 386.1;
@@ -290,17 +290,23 @@ function run(balls0: Ball[], launch: number, power: number, spin: Spin, record: 
   return {frames,events,duration:t,contact,residual,departures,rebounds};
 }
 
-function geometric(spec: AimSpec | null | undefined, balls: Ball[]): number {
+// Off-centre entries play a shifted pocket, so other lines get a try.
+const POCKET_OFFSETS=[0,0.35,-0.35,0.7,-0.7];
+function pocketTarget(id: string, offset: number): Vec2 {
+  const p=pocketById(id)!, target=pocketAimPoint(id);
+  return {x:target.x-p.inward.y*offset,y:target.y+p.inward.x*offset};
+}
+function geometric(spec: AimSpec | null | undefined, balls: Ball[], offset=0): number {
   const cue=find(balls,'cue'); if (!cue || !spec) return 0;
   if (spec.kind==='angle') return spec.angle;
   const ball=find(balls,spec.kind==='combo'?spec.first:spec.ball); if (!ball) return 0;
   if (spec.kind==='kick') return angle(cue,mirrorPoint(ball,spec.rail));
-  let target: Vec2=pocketAimPoint(spec.pocket);
+  let target: Vec2=pocketTarget(spec.pocket,offset);
   if (spec.kind==='bank') target=mirrorPoint(target,spec.rail);
   if (spec.kind==='combo') { const second=find(balls,spec.second); if (!second) return 0; target=ghostBallPos(second,target); }
   return angle(cue,ghostBallPos(ball,target));
 }
-function gateFor(spec: AimSpec, balls: Ball[]): Gate | null {
+function gateFor(spec: AimSpec, balls: Ball[], offset: number): Gate | null {
   if (spec.kind==='angle') return null;
   const ball=find(balls,spec.kind==='combo'?spec.second:spec.ball), cue=find(balls,'cue');
   if (!ball || !cue) return null;
@@ -308,7 +314,7 @@ function gateFor(spec: AimSpec, balls: Ball[]): Gate | null {
     const reflected=mirrorPoint(cue,spec.rail);
     return {ball:ball.id,point:ball,direction:unit(ball.x-reflected.x,ball.y-reflected.y),rail:spec.rail,kick:true};
   }
-  const target=pocketAimPoint(spec.pocket);
+  const target=pocketTarget(spec.pocket,offset);
   const start=spec.kind==='bank'?mirrorPoint(ball,spec.rail):ball;
   const d=unit(target.x-start.x,target.y-start.y);
   return {ball:ball.id,point:target,direction:d,
@@ -318,7 +324,16 @@ export function resolveAimAngle(spec: AimSpec | null | undefined, balls: Ball[],
   let base: number;
   try { base=geometric(spec,balls); } catch { return 0; }
   if (!spec || spec.kind==='angle') return base;
-  const gate=gateFor(spec,balls); if (!gate) return base;
+  for (const offset of spec.kind==='kick'?[0]:POCKET_OFFSETS) {
+    const solved=solveAim(spec,balls,spin,power,offset);
+    if (typeof solved==='number') return solved;
+    if (solved==='none') break;
+  }
+  return base;
+}
+function solveAim(spec: Exclude<AimSpec,{kind:'angle'}>, balls: Ball[], spin: Spin, power: number, offset: number): number | 'none' | 'rattle' {
+  const base=geometric(spec,balls,offset);
+  const gate=gateFor(spec,balls,offset); if (!gate) return 'none';
   const cue=find(balls,'cue')!, object=find(balls,spec.kind==='combo'?spec.first:spec.ball)!;
   const span=spec.kind==='kick'?0.45:Math.asin(Math.min(0.99,2*R/Math.hypot(object.x-cue.x,object.y-cue.y)))*0.95;
   const evaluate=(a:number) => run(balls,a,power,spin,false,gate).residual;
@@ -352,18 +367,18 @@ export function resolveAimAngle(spec: AimSpec | null | undefined, balls: Ball[],
       previousAngle=a;previous=e;
     }
   }
-  if(best>0.1) return base;
+  if(best>0.1) return 'none';
   if(spec.kind==='kick') {
     const result=run(balls,candidate,power,spin,false,{...gate,verify:true});
     const rail=result.events.findIndex(e=>e.type==='rail'&&e.ball==='cue'&&e.rail===spec.rail);
     const contact=result.events.findIndex(e=>e.type==='ball-ball'&&
       ((e.a==='cue'&&e.b===spec.ball)||(e.b==='cue'&&e.a===spec.ball)));
-    return rail>=0&&contact>rail ? candidate : base;
+    return rail>=0&&contact>rail ? candidate : 'none';
   }
   // Verify the mouth, including rattles.
   const result=run(balls,candidate,power,spin,false,{...gate,verify:true});
   if(result.events.some(e=>e.type==='pocket'&&e.ball===gate.ball&&e.pocket===spec.pocket)) return candidate;
-  return base;
+  return 'rattle';
 }
 export function aimAngle(scene: Scene | null | undefined): number {
   return scene ? resolveAimAngle(scene.shot.aimSpec,scene.balls,scene.aim.spin,scene.aim.power)+scene.aim.angleOffsetDeg*Math.PI/180 : 0;

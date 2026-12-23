@@ -27,12 +27,12 @@ export const SHOTS: ShotDef[] = [
         'center.',
     ],
     balls: [
-      { id: 'cue', x: 35.42571090, y: 23.58486613 },
+      { id: 'cue', x: 35.43, y: 23.58 },
       { id: '1', x: 62, y: 14 },
     ],
     aimSpec: { kind: 'pocket', ball: '1', pocket: 'BR' },
     spin: { sx: 0, sy: -0.63 },
-    power: 0.485071250073,
+    power: 0.485,
   },
   {
     id: 'follow-shot',
@@ -53,12 +53,12 @@ export const SHOTS: ShotDef[] = [
         'speed.',
     ],
     balls: [
-      { id: 'cue', x: 35.42571090, y: 26.41513387 },
+      { id: 'cue', x: 35.43, y: 26.42 },
       { id: '2', x: 62, y: 36 },
     ],
     aimSpec: { kind: 'pocket', ball: '2', pocket: 'TR' },
     spin: { sx: 0, sy: 0.6 },
-    power: 0.342997170285,
+    power: 0.343,
   },
   {
     id: 'draw-shot',
@@ -79,12 +79,12 @@ export const SHOTS: ShotDef[] = [
         'firmer.',
     ],
     balls: [
-      { id: 'cue', x: 64.57428910, y: 23.58486613 },
+      { id: 'cue', x: 64.57, y: 23.58 },
       { id: '3', x: 38, y: 14 },
     ],
     aimSpec: { kind: 'pocket', ball: '3', pocket: 'BL' },
     spin: { sx: 0, sy: -0.75 },
-    power: 0.542326144547,
+    power: 0.542,
   },
 
   // ============================================================
@@ -107,12 +107,12 @@ export const SHOTS: ShotDef[] = [
         'square to the 4’s path.',
     ],
     balls: [
-      { id: 'cue', x: 55.12, y: 17.27 },
+      { id: 'cue', x: 55.48, y: 16.64 },
       { id: '4', x: 78, y: 30 },
     ],
     aimSpec: { kind: 'pocket', ball: '4', pocket: 'TR' },
-    spin: { sx: 0, sy: 0 },
-    power: 0.342997170285,
+    spin: { sx: 0, sy: -0.45 },
+    power: 0.514,
   },
   {
     id: 'cut-30',
@@ -128,14 +128,15 @@ export const SHOTS: ShotDef[] = [
         'give the same line.',
       'If the 5 keeps missing on the full side, aim slightly thinner. Friction between the ' +
         'balls, called throw, is near its largest at this angle on a slow, sliding hit.',
+      'Hit low enough that the cue ball slides into the 5. If it is rolling, it heads for the top-right corner, and that is a scratch.',
     ],
     balls: [
-      { id: 'cue', x: 28.61, y: 38.05 },
+      { id: 'cue', x: 28.85, y: 39.2 },
       { id: '5', x: 60, y: 32 },
     ],
     aimSpec: { kind: 'pocket', ball: '5', pocket: 'BR' },
-    spin: { sx: 0, sy: 0 },
-    power: 0.383482494424,
+    spin: { sx: 0, sy: -0.55 },
+    power: 0.542,
   },
   {
     id: 'cut-45-side',
@@ -155,12 +156,12 @@ export const SHOTS: ShotDef[] = [
         'rolling, it heads toward the bottom-right corner.',
     ],
     balls: [
-      { id: 'cue', x: 14.36, y: 39.87 },
+      { id: 'cue', x: 14.37, y: 39.33 },
       { id: '6', x: 38, y: 40 },
     ],
     aimSpec: { kind: 'pocket', ball: '6', pocket: 'TM' },
     spin: { sx: 0, sy: 0 },
-    power: 0.297044262893,
+    power: 0.297,
   },
   {
     id: 'cut-60-thin',
@@ -178,12 +179,12 @@ export const SHOTS: ShotDef[] = [
       'Plan for the cue ball first. It is still moving fast when it reaches the top rail.',
     ],
     balls: [
-      { id: 'cue', x: 26.02, y: 19.17 },
+      { id: 'cue', x: 26.64, y: 19.3 },
       { id: '7', x: 22, y: 40 },
     ],
     aimSpec: { kind: 'pocket', ball: '7', pocket: 'TL' },
     spin: { sx: 0, sy: 0 },
-    power: 0.542326144547,
+    power: 0.542,
   },
 
   // ============================================================
@@ -216,7 +217,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '8', pocket: 'BR' },
     spin: { sx: 0.45, sy: 0 },
-    power: 0.383482494424,
+    power: 0.383,
   },
   {
     id: 'inside-english-cut',
@@ -243,7 +244,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '9', pocket: 'TR' },
     spin: { sx: 0.45, sy: 0 },
-    power: 0.383482494424,
+    power: 0.383,
   },
   {
     id: 'draw-position',
@@ -269,7 +270,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '10', pocket: 'BL' },
     spin: { sx: 0, sy: -0.75 },
-    power: 0.542326144547,
+    power: 0.542,
   },
   {
     id: 'force-follow',
@@ -295,7 +296,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '11', pocket: 'TR' },
     spin: { sx: 0, sy: 0.85 },
-    power: 0.641688947920,
+    power: 0.642,
   },
   {
     id: 'stun-run-through',
@@ -322,7 +323,30 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '12', pocket: 'BR' },
     spin: { sx: 0, sy: -0.43 },
-    power: 0.542326144547,
+    power: 0.542,
+  },
+  {
+    id: 'rolling-30',
+    name: 'The 30° Rule',
+    category: 'Spin & English',
+    difficulty: 2,
+    description:
+      'This is the same setup as the tangent line lesson, but the cue ball is rolling when it hits. A rolling cue ball leaves at ' +
+      'about 30° from the line it came in on. Most soft shots roll, so you will use this rule often.',
+    tips: [
+      'Hold a relaxed V with your first two fingers over the ghost ball. Point one finger along the cue ball’s line, and the other shows ' +
+        'where it will go.',
+      'Hit above center so the cue ball is rolling from the start.',
+      'The rule works from a quarter-ball hit to a three-quarter-ball hit. Fuller or thinner than that, the cue ball turns less.',
+      'Play the tangent line lesson from the same spot and mark where each cue ball goes. The space between is what your tip height controls.',
+    ],
+    balls: [
+      { id: 'cue', x: 30.49, y: 13.53 },
+      { id: '12', x: 58, y: 18 },
+    ],
+    aimSpec: { kind: 'pocket', ball: '12', pocket: 'BR' },
+    spin: { sx: 0, sy: 0.8 },
+    power: 0.383,
   },
 
   // ============================================================
@@ -353,7 +377,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'bank', ball: '13', rail: 'bottom', pocket: 'TM' },
     spin: { sx: 0, sy: 0 },
-    power: 0.485071250073,
+    power: 0.485,
   },
   {
     id: 'bank-cross-corner',
@@ -378,7 +402,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'bank', ball: '14', rail: 'top', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
-    power: 0.514495755428,
+    power: 0.514,
   },
   {
     id: 'bank-long-rail',
@@ -403,7 +427,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'bank', ball: '15', rail: 'left', pocket: 'BR' },
     spin: { sx: 0, sy: -0.7 },
-    power: 0.542326144547,
+    power: 0.542,
   },
   {
     id: 'bank-running-english',
@@ -429,7 +453,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'bank', ball: '1', rail: 'bottom', pocket: 'TL' },
     spin: { sx: -0.5, sy: 0 },
-    power: 0.568796458995,
+    power: 0.569,
   },
 
   // ============================================================
@@ -459,7 +483,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'kick', ball: '2', rail: 'bottom' },
     spin: { sx: 0, sy: 0 },
-    power: 0.453742606487,
+    power: 0.454,
   },
   {
     id: 'kick-opposite-end',
@@ -485,7 +509,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'kick', ball: '3', rail: 'top' },
     spin: { sx: 0, sy: 0 },
-    power: 0.542326144547,
+    power: 0.542,
   },
 
   // ============================================================
@@ -515,7 +539,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'combo', first: '4', second: '12', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
-    power: 0.453742606487,
+    power: 0.454,
   },
   {
     id: 'carom-tangent',
@@ -542,7 +566,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '5', pocket: 'TR' },
     spin: { sx: 0, sy: -0.55 },
-    power: 0.514495755428,
+    power: 0.514,
   },
   {
     id: 'frozen-rail',
@@ -569,7 +593,7 @@ export const SHOTS: ShotDef[] = [
     ],
     aimSpec: { kind: 'pocket', ball: '6', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
-    power: 0.383482494424,
+    power: 0.383,
   },
 ];
 

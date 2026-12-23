@@ -106,6 +106,7 @@ Pocket and combination searches start at ghost-ball geometry; bank and kick sear
 start at the equal-angle mirror line. Short, event-driven simulations solve the signed
 miss at the target plane. Target-path extensions make the numerical residual continuous
 across pocket jaws; every proposed pot is verified with the complete pocket geometry.
+When the centre of the mouth rattles, lines 0.35 and 0.7 inches to either side are tried.
 A kick solves for a full contact after the requested rail. An unsuccessful search returns
 the geometric line. Power and spin participate in the search.
 
@@ -383,8 +384,8 @@ Alciatore gives it in Billiards Digest, May 2012. The stop and follow targets ar
 - All balls sit on the line from the bottom-right pocket to the left end's middle diamond. Position n is
   `x = 100 - 12.5n, y = 12.5n / 4`.
 - State is always replayed from the list of results, so Undo drops the last one.
-- Each rung is an ordinary `ShotDef` whose id is the ladder's id. At every rung, half steps included, the sim must pot
-  the ball without a scratch. Power and spin are data on the ladder.
+- Each rung is an ordinary `ShotDef` whose id is the ladder's id. At every rung, half steps included, the sim must
+  meet the ladder's make criterion. Spin is fixed per ladder; cue-ball speed is a function of the rung.
 
 | Ladder | Object ball at | Cue ball starts at | Cue ball target |
 |---|---|---|---|

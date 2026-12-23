@@ -1,4 +1,5 @@
 import { TABLE } from '../engine/constants';
+import { powerForMph } from '../engine/physics';
 import type { ShotDef, Spin, Vec2 } from '../engine/types';
 import { isRecord, parseVersioned } from './log';
 
@@ -18,7 +19,8 @@ export interface Ladder {
   description: string;
   tips: string[];
   spin: Spin;
-  power: number;
+  /** Cue-ball speed that does the job from this many diamonds. */
+  mph: (position: number) => number;
 }
 
 /** An unfinished set. The uid becomes the saved entry's uid. */
@@ -47,8 +49,8 @@ export const LADDERS: Ladder[] = [
       'The cue ball has to be sliding, not rolling, when it hits the 1. It starts to roll on the way, so as you move back, hit lower or firmer.',
       SCORE_TIP,
     ],
-    spin: { sx: 0, sy: 0 },
-    power: 0.45,
+    spin: { sx: 0, sy: -0.7 },
+    mph: (n) => 3.3 * Math.sqrt(n - 1.17),
   },
   {
     id: 'ladder-follow',
@@ -62,8 +64,8 @@ export const LADDERS: Ladder[] = [
       'Hit above the center of the cue ball. Use just enough speed to pass diamond 1, or the cue ball will follow the 1 into the pocket.',
       SCORE_TIP,
     ],
-    spin: { sx: 0, sy: 0.6 },
-    power: 0.4,
+    spin: { sx: 0, sy: 0.8 },
+    mph: () => 2.9,
   },
   {
     id: 'ladder-draw',
@@ -77,8 +79,8 @@ export const LADDERS: Ladder[] = [
       'Hit below the center of the cue ball with a level cue, and follow through. Backspin fades on the way, so as you move back, hit lower or firmer.',
       SCORE_TIP,
     ],
-    spin: { sx: 0, sy: -0.5 },
-    power: 0.4,
+    spin: { sx: 0, sy: -0.8 },
+    mph: (n) => 1.35 + 3.15 * Math.sqrt(n - 0.67),
   },
 ];
 
@@ -125,7 +127,7 @@ export function ladderShot(ladder: Ladder, position: number): ShotDef {
     ],
     aimSpec: { kind: 'pocket', ball: '1', pocket: 'BR' },
     spin: ladder.spin,
-    power: ladder.power,
+    power: powerForMph(ladder.mph(position)),
   };
 }
 

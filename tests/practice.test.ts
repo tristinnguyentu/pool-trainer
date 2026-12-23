@@ -36,10 +36,15 @@ describe('ladders', () => {
   });
 
   for (const ladder of LADDERS) {
-    it(`${ladder.id}: every rung pots the ball without a scratch`, () => {
+    it(`${ladder.id}: every rung shows what counts as a make`, () => {
       for (let n = ladder.start; n <= LADDER_TOP; n += 0.5) {
-        const drops = simulate(buildScene(ladderShot(ladder, n))).events.filter((e) => e.type === 'pocket');
+        const { events, frames } = simulate(buildScene(ladderShot(ladder, n)));
+        const drops = events.filter((e) => e.type === 'pocket');
         expect(drops, `diamond ${n}`).toMatchObject([{ ball: '1', pocket: 'BR' }]);
+        const end = (100 - frames.at(-1)!.balls[0].x) / 12.5;
+        if (ladder.id === 'ladder-stop') expect(Math.abs(end - ladder.objectAt), `diamond ${n}`).toBeLessThan(0.5);
+        else if (ladder.id === 'ladder-follow') expect(end, `diamond ${n}`).toBeLessThan(1);
+        else expect(end, `diamond ${n}`).toBeGreaterThan(1);
       }
     });
   }
