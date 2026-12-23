@@ -332,7 +332,7 @@ function drawCushions(ctx: CanvasRenderingContext2D, t: TableTransform): void {
 
 function drawDiamonds(ctx: CanvasRenderingContext2D, t: TableTransform): void {
   const dLongX = [1, 2, 3, 5, 6, 7].map((n) => (n / 8) * TABLE.W);
-  const dShortY = [1, 3].map((n) => (n / 4) * TABLE.H);
+  const dShortY = [1, 2, 3].map((n) => (n / 4) * TABLE.H);
   const size = Math.max(3, t.scale * 0.9);
 
   ctx.fillStyle = FELT.diamond;

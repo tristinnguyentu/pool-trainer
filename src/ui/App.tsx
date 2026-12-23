@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BASICS_ARTICLES, type BasicsArticle } from '../content/basics';
 import { clamp } from '../engine/constants';
 import { mirrorWalkthrough } from '../engine/mirror';
 import { computeGuides } from '../engine/physics';
 import { buildScene, getShot, SHOTS } from '../engine/shots';
 import type { Ball, MirrorStep, Scene, ShotDef, Spin } from '../engine/types';
+import { getLadder, LADDERS, ladderShot, ladderState, type Ladder } from '../practice/ladders';
+import { ballsMoved } from '../practice/setup';
+import { BackupCard } from './BackupCard';
 import { BasicsArticleView } from './BasicsArticleView';
 import { BasicsInfo } from './BasicsInfo';
 import { ControlsPanel } from './ControlsPanel';
@@ -13,9 +16,14 @@ import { MobileActionBar, TAB_LABEL, type SheetTab } from './MobileActionBar';
 import { CueViewCanvas } from './CueViewCanvas';
 import { DifficultyPips } from './DifficultyPips';
 import { useLayoutMode } from './hooks/useMediaQuery';
+import { usePracticeLog } from './hooks/usePracticeLog';
 import { usePlayback } from './hooks/usePlayback';
 import { useViewSplit, type MaximizedView } from './hooks/useViewSplit';
+import { LadderCard } from './LadderCard';
 import { predictedOutcome } from './outcome';
+import { historyTrouble } from './PracticeNotice';
+import { PracticePage } from './PracticePage';
+import { SetLogCard } from './SetLogCard';
 import { ShotInfo } from './ShotInfo';
 import { SectionPager } from './SectionPager';
 import { Sidebar } from './Sidebar';
@@ -39,6 +47,8 @@ export function App() {
   const [mirrorStep, setMirrorStep] = useState<MirrorStep | null>(null);
   const [ghostAlpha, setGhostAlpha] = useState(0.75);
   const [articleId, setArticleId] = useState<string | null>(null);
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  const practice = usePracticeLog();
   const { compact, drawerLayout, coarse } = useLayoutMode();
   const [navOpen, setNavOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -115,6 +125,7 @@ export function App() {
       playback.reset();
       setMirrorStep(null);
       setArticleId(null);
+      setPracticeOpen(false);
       setNavOpen(false);
       setScene(buildScene(shot));
       // Choosing a lesson from the library asks to be taught it, so the phone
@@ -134,18 +145,38 @@ export function App() {
       setMirrorStep(null);
       setNavOpen(false);
       closeSheet();
+      setPracticeOpen(false);
       setArticleId(article.id);
     },
     [playback, closeSheet],
   );
 
+  const openPractice = useCallback(() => {
+    playback.reset();
+    setMirrorStep(null);
+    setNavOpen(false);
+    closeSheet();
+    setArticleId(null);
+    setPracticeOpen(true);
+  }, [playback, closeSheet]);
+
+  const { ladderResults } = practice;
+  const selectLadder = useCallback(
+    (ladder: Ladder) => {
+      selectShot(ladderShot(ladder, ladderState(ladder, ladderResults(ladder.id)).position));
+    },
+    [selectShot, ladderResults],
+  );
+
   const jumpToShot = useCallback(
     (shotId: string) => {
+      const ladder = getLadder(shotId);
+      if (ladder) return selectLadder(ladder);
       const shot = getShot(shotId);
       if (!shot) return;
       selectShot(shot);
     },
-    [selectShot],
+    [selectShot, selectLadder],
   );
 
   const handleReset = useCallback(() => {
@@ -160,6 +191,18 @@ export function App() {
     closeSheet();
     playback.play();
   }, [playback, closeSheet]);
+
+  const ladder = getLadder(scene.shot.id) ?? null;
+  const rung = ladder ? ladderState(ladder, ladderResults(ladder.id)).position : null;
+
+  // The table follows the ladder, whether the step came from here or another tab.
+  useLayoutEffect(() => {
+    if (!ladder || rung === null) return;
+    const shot = ladderShot(ladder, rung);
+    if (shot.balls[0].x === scene.shot.balls[0].x) return;
+    playback.reset();
+    setScene(buildScene(shot));
+  }, [ladder, rung, scene.shot, playback]);
 
   const setPower = useCallback((power: number) => {
     setScene((prev) => ({ ...prev, aim: { ...prev.aim, power } }));
@@ -216,10 +259,8 @@ export function App() {
         index: items.findIndex((i) => i.id === activeArticle.id),
       };
     }
-    const items = SHOTS.filter((s) => s.category === scene.shot.category).map((s) => ({
-      id: s.id,
-      name: s.name,
-    }));
+    const pages = getLadder(scene.shot.id) ? LADDERS : SHOTS.filter((s) => s.category === scene.shot.category);
+    const items = pages.map((s) => ({ id: s.id, name: s.name }));
     return {
       kind: 'shot' as const,
       label: scene.shot.category,
@@ -270,8 +311,10 @@ export function App() {
         return;
       }
       if (isFormField(document.activeElement)) return;
-      if (activeArticle) return;
+      if (activeArticle || practiceOpen) return;
       if (e.code === 'Space') {
+        // In a practice card, Space presses the focused button.
+        if (document.activeElement?.closest('.practice-card button')) return;
         e.preventDefault();
         if (playback.status !== 'playing') playback.play();
       } else if (e.key === 'r' || e.key === 'R') {
@@ -286,7 +329,7 @@ export function App() {
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [playback, handleReset, nudgeAim, activeArticle, navOpen, sheetOpen, closeSheet]);
+  }, [playback, handleReset, nudgeAim, activeArticle, practiceOpen, navOpen, sheetOpen, closeSheet]);
 
   const mirrorRunning = mirrorStep !== null;
   const sheetVisible = compact && sheetOpen;
@@ -307,6 +350,34 @@ export function App() {
   const basicsInfo = activeArticle ? (
     <BasicsInfo article={activeArticle} onJumpToShot={jumpToShot} />
   ) : null;
+
+  const backupCard = practiceOpen ? <BackupCard log={practice} /> : null;
+  const moved = ballsMoved(scene.balls, scene.shot);
+  const trouble = historyTrouble(practice);
+
+  const practiceCard = ladder ? (
+    <LadderCard
+      key={ladder.id}
+      ladder={ladder}
+      log={practice}
+      moved={moved}
+      onShot={(made) => {
+        handleReset();
+        practice.recordShot(ladder, made);
+      }}
+      onUndo={() => {
+        handleReset();
+        practice.undoShot(ladder);
+      }}
+      onStartAgain={() => {
+        handleReset();
+        practice.startAgain(ladder);
+      }}
+      onReset={handleReset}
+    />
+  ) : (
+    <SetLogCard key={scene.shot.id} shot={scene.shot} log={practice} moved={moved} onReset={handleReset} />
+  );
 
   const mirrorPanel = (
     <MirrorWalkthroughPanel
@@ -350,12 +421,15 @@ export function App() {
    */
   const lessonCards = (
     <>
+      {/* A walkthrough's captions need the top of the phone sheet. */}
+      {!(compact && mirrorRunning) && practiceCard}
       {mirrorPanel}
       <ShotInfo shot={scene.shot} />
     </>
   );
 
   const panelCards =
+    backupCard ??
     basicsInfo ??
     (compact ? (
       sheetTab === 'lesson' ? (
@@ -389,9 +463,9 @@ export function App() {
           </button>
         )}
         <h1>Pool Trainer</h1>
-        {activeArticle ? (
+        {activeArticle || practiceOpen ? (
           <div className="header-shot">
-            <span className="header-shot-name">{activeArticle.title}</span>
+            <span className="header-shot-name">{activeArticle?.title ?? 'Practice plan'}</span>
           </div>
         ) : (
           <div className="header-shot">
@@ -400,30 +474,39 @@ export function App() {
           </div>
         )}
 
-        <SectionPager
-          label={section.label}
-          index={section.index}
-          total={section.items.length}
-          prevName={section.items[section.index - 1]?.name ?? null}
-          nextName={section.items[section.index + 1]?.name ?? null}
-          onPrev={() => pageBy(-1)}
-          onNext={() => pageBy(1)}
-        />
+        {!practiceOpen && (
+          <SectionPager
+            label={section.label}
+            index={section.index}
+            total={section.items.length}
+            prevName={section.items[section.index - 1]?.name ?? null}
+            nextName={section.items[section.index + 1]?.name ?? null}
+            onPrev={() => pageBy(-1)}
+            onNext={() => pageBy(1)}
+          />
+        )}
       </header>
 
       <div className="body-grid">
         <Sidebar
-          activeShotId={activeArticle ? null : scene.shot.id}
+          activeShotId={activeArticle || practiceOpen ? null : scene.shot.id}
           activeArticleId={activeArticle ? activeArticle.id : null}
           onSelect={selectShot}
           onSelectArticle={selectArticle}
+          practiceActive={practiceOpen}
+          onOpenPractice={openPractice}
+          onSelectLadder={selectLadder}
           drawer={drawerLayout}
           open={navOpen}
           onClose={closeNav}
         />
         {drawerLayout && navOpen && <div className="scrim" onClick={closeNav} aria-hidden="true" />}
 
-        {activeArticle ? (
+        {practiceOpen ? (
+          <div className="center-col">
+            <PracticePage log={practice} onOpen={jumpToShot} footer={compact ? backupCard : null} />
+          </div>
+        ) : activeArticle ? (
           <div className="center-col">
             <BasicsArticleView
               article={activeArticle}
@@ -432,6 +515,11 @@ export function App() {
           </div>
         ) : (
           <div className="center-col">
+            {trouble && !sheetVisible && (
+              <button type="button" className="practice-trouble" onClick={openPractice}>
+                {trouble} <u>What to do</u>
+              </button>
+            )}
             {compact && <ViewTabs value={shownView} onChange={chooseView} />}
             <div className="view-stack" ref={viewStackRef}>
               {shownView !== 'bottom' && (
@@ -514,8 +602,8 @@ export function App() {
           </div>
         )}
 
-        {/* The phone layout hoists the article's side panel into the article itself. */}
-        {!(compact && activeArticle) && (
+        {/* The phone layout hoists a reading page's side panel into the page itself. */}
+        {!(compact && (activeArticle || practiceOpen)) && (
           <div className="dock">
             <div
               id={SHEET_ID}
