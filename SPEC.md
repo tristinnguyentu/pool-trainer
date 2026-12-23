@@ -288,7 +288,8 @@ like a good instructor: what to look at, how to aim it, the classic miss.
   cue view below (each keeps a sensible aspect, together filling the column); right panel with:
   - Play / Reset buttons (space = play/replay, R = reset),
   - power slider (0–100%) with a plain power word and cue-ball mph,
-  - spin widget: a drawn cue-ball face (canvas or div) where clicking/dragging sets (sx, sy);
+  - spin widget: a drawn cue-ball face (canvas or div) where clicking/dragging sets (sx, sy).
+    A dashed ring halfway to the edge marks the miscue limit, where the offset is 1;
     show the contact dot; double-click to re-center,
   - aim nudge slider ±8° (arrow keys ← → nudge 0.25°) + a small readout + "re-center" button,
   - guide toggle checkbox,

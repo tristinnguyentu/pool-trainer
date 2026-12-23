@@ -17,7 +17,7 @@ export const SHOTS: ShotDef[] = [
       'stops only if it is sliding, not rolling, at that moment. You use it to leave the cue ' +
       'ball in a place you can predict.',
     tips: [
-      'Hit a little below center. The cloth starts the cue ball rolling on the way, and that ' +
+      'Hit about a third of the way down from the center to the edge. The cloth starts the cue ball rolling on the way, and that ' +
         'low hit cancels the roll.',
       'From farther back, hit lower or firmer. The longer or softer the shot, the more roll ' +
         'the cue ball picks up.',
@@ -103,7 +103,7 @@ export const SHOTS: ShotDef[] = [
       'Picture a ball touching the 4, on the far side from the pocket and in line with it. ' +
         'Send the center of the cue ball to the center of that ball.',
       'Check your aim line: it passes about halfway between the center and the edge of the 4.',
-      'Hit slightly below center so the cue ball slides into the 4. It then leaves almost ' +
+      'Hit about a quarter of the way down from the center, so the cue ball slides into the 4. It then leaves almost ' +
         'square to the 4’s path.',
     ],
     balls: [
@@ -189,7 +189,7 @@ export const SHOTS: ShotDef[] = [
 
   // ============================================================
   // 3. SPIN & ENGLISH — outside/inside cut, draw position,
-  //    force follow, stun run-through
+  //    force follow, stun, 30° rule
   // ============================================================
   {
     id: 'outside-english-cut',
@@ -310,7 +310,7 @@ export const SHOTS: ShotDef[] = [
     tips: [
       'Find the line before you shoot. Start at the ghost ball and look at a right angle to ' +
         'the 12’s path to the pocket.',
-      'Hit slightly below center, and lower from farther back, so the cue ball is still ' +
+      'Hit about a quarter of the way down from the center, and lower from farther back, so the cue ball is still ' +
         'sliding at contact.',
       'Expect the real path to be a few degrees forward of square. If it bends forward much ' +
         'more, the cue ball was rolling.',
@@ -444,8 +444,7 @@ export const SHOTS: ShotDef[] = [
         'cue ball. Right english does the opposite and shortens the bank.',
       'The cut itself gives the 1 some spin the wrong way. A little left english only cancels ' +
         'that, and more makes the bank run.',
-      'Allow for throw. English also changes the line the 1 takes to the rail, so check that ' +
-        'first when you miss.',
+      'Only a little spin passes to the 1, and this app’s model barely shows the change. Test it on your table: shoot the plain bank, then add left english at the same speed.',
     ],
     balls: [
       { id: 'cue', x: 83.11, y: 36.6 },
@@ -551,7 +550,7 @@ export const SHOTS: ShotDef[] = [
       'because a cue ball that is sliding at contact leaves along the tangent line, almost ' +
       'square to the 5’s path.',
     tips: [
-      'Hit slightly below center so the cue ball is sliding, not rolling, when it reaches the ' +
+      'Hit about a quarter of the way down from the center, so the cue ball is sliding, not rolling, when it reaches the ' +
         '5.',
       'If the cue ball passes the 13 on the side nearer the top-right corner, it was rolling. ' +
         'Hit lower or firmer.',
@@ -574,18 +573,12 @@ export const SHOTS: ShotDef[] = [
     category: 'Advanced',
     difficulty: 3,
     description:
-      'The object ball is touching the bottom rail, and you cut it along the rail to the corner. ' +
-      'Hitting the ball and the rail at the same moment looks right, but without sidespin throw ' +
-      'pushes the ball into the rail and it can bounce out.',
+      'The object ball is touching the bottom rail, and you cut it along the rail to the corner. What decides the shot is whether you hit the ball or the rail first.',
     tips: [
-      'With no sidespin, aim to touch the cushion just before the 6. The cue ball then meets ' +
-        'the 6 while the cushion is squeezed.',
-      'Aim farther ahead of the 6 for a fast shot or soft cushions. Aim closer to it for a ' +
-        'slow shot or stiff ones.',
-      'If the 6 comes off the rail, look at where the cue ball landed first. Move that spot a ' +
-        'little and try again.',
-      'When you come in at a steep angle to the rail, inside english helps. Here that is left ' +
-        'of center, and it carries the cue ball along the rail toward the 6.',
+      'On a soft, rolling shot like this one there is little throw, so hitting the 6 and the rail almost together can work.',
+      'On a firmer shot where the cue ball slides, throw pushes the 6 into the rail and it can bounce out. Without sidespin, touch the rail just before the 6.',
+      'If the 6 comes off the rail, look at where the cue ball landed first. Move that spot a little and try again.',
+      'When you come in at a steep angle to the rail, inside english helps. Here that is left of center, and it carries the cue ball along the rail toward the 6.',
     ],
     balls: [
       { id: 'cue', x: 60, y: 12 },

@@ -36,7 +36,7 @@ function spinWords(spin: Spin): string {
   else if (spin.sy < -0.05) parts.push(`draw ${Math.round(-spin.sy * 100)}%`);
   if (spin.sx > 0.05) parts.push(`right english ${Math.round(spin.sx * 100)}%`);
   else if (spin.sx < -0.05) parts.push(`left english ${Math.round(-spin.sx * 100)}%`);
-  return parts.length ? parts.join(', ') : 'center ball, no spin';
+  return parts.length ? `${parts.join(', ')} of the limit` : 'center ball, no spin';
 }
 
 const blurAfterPointer = (e: React.PointerEvent<HTMLElement>) => {
@@ -100,7 +100,7 @@ export function ControlsPanel({
       <div className="field">
         <span className="field-label">Spin (where the tip strikes the cue ball)</span>
         <div className="spin-row">
-          <SpinWidget spin={spin} onChange={onSpinChange} disabled={animating} size={touch ? 132 : 110} />
+          <SpinWidget spin={spin} onChange={onSpinChange} disabled={animating} size={touch ? 164 : 132} />
           <div className="spin-side">
             <span className="spin-readout">{spinWords(spin)}</span>
             <button
