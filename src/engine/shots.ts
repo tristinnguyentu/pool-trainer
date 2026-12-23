@@ -13,19 +13,18 @@ export const SHOTS: ShotDef[] = [
     category: 'Fundamentals',
     difficulty: 1,
     description:
-      'A dead-straight shot with a level cue and the tip striking dead center (no follow or draw). At impact the cue ' +
-      "ball's forward roll transfers entirely to the object ball along the line of centers, and " +
-      'the cue ball stops dead in its tracks. This is the foundation of position play: master the ' +
-      'stop shot before anything else.',
+      'A straight shot where the cue ball stops at the spot where it hits the object ball. It ' +
+      'stops only if it is sliding, not rolling, at that moment. You use it to leave the cue ' +
+      'ball in a place you can predict.',
     tips: [
-      'Aim the center of the cue ball straight at the ghost-ball position, the spot 2 ball-radii ' +
-        'behind the object ball, on the line from the object ball to the pocket.',
-      'Strike the exact center of the cue ball, no follow, no draw; any ' +
-        'accidental top or bottom spin will pull the cue ball off the dead-stop.',
-      'Classic miss: pros call this "wobble." An unlevel cue or a slightly off-center hit imparts ' +
-        'accidental spin, so the cue ball creeps forward or back instead of stopping.',
-      'Use firm, even speed. Stop shots actually work better a bit faster; too soft and any tiny ' +
-        'spin error gets exaggerated.',
+      'Hit a little below center. The cloth starts the cue ball rolling on the way, and that ' +
+        'low hit cancels the roll.',
+      'From farther back, hit lower or firmer. The longer or softer the shot, the more roll ' +
+        'the cue ball picks up.',
+      'Watch the cue ball after the hit. If it creeps forward, it was rolling, so go lower or ' +
+        'firmer; if it comes back, do the opposite.',
+      'If it drifts sideways, the hit was not quite straight or your tip was left or right of ' +
+        'center.',
     ],
     balls: [
       { id: 'cue', x: 35.46, y: 23.69 },
@@ -41,18 +40,17 @@ export const SHOTS: ShotDef[] = [
     category: 'Fundamentals',
     difficulty: 1,
     description:
-      'Same dead-straight line as the stop shot, but struck above center (topspin). The cue ' +
-      "ball keeps rolling forward through the contact point and continues down the object ball's " +
-      'line after the collision. That is essential for staying with your next shot instead of ' +
-      'leaving the table.',
+      'A straight shot where the cue ball rolls on after the object ball. Use it when the next ' +
+      'ball is farther up the table.',
     tips: [
-      'Aim identically to a stop shot, straight at the ghost ball. Follow changes what the cue ball ' +
-        'does after contact, not where the object ball goes.',
-      'Strike about halfway between center and the top of the ball (about 60% of the way up on the spin control) with smooth, accelerating ' +
-        'follow-through. Don’t "hit and stop" the stroke.',
-      'Classic miss: too much elevation on the cue stick makes the ball hop instead of roll, which can ' +
-        'kill the follow effect or cause a miscue.',
-      'Feel cue: a true follow shot leaves the tip feeling like it "chases" the cue ball down the table.',
+      'Hit a little above center. That is often enough, and a small offset makes speed easier ' +
+        'to control.',
+      'Go no higher than halfway from the center to the top edge. Past that, the tip is likely ' +
+        'to slip off.',
+      'Set the distance with speed. A straight hit takes most of the cue ball’s speed, so it ' +
+        'rolls on only a short way.',
+      'Hit too hard and the cue ball can follow the 2 into the pocket. Start soft and add ' +
+        'speed.',
     ],
     balls: [
       { id: 'cue', x: 35.46, y: 26.31 },
@@ -68,18 +66,17 @@ export const SHOTS: ShotDef[] = [
     category: 'Fundamentals',
     difficulty: 2,
     description:
-      'Struck below center (backspin) on a straight shot, the cue ball skids, grips the cloth, ' +
-      'and rolls back the way it came after contact. Draw is the single most useful position-play tool ' +
-      'in the game, so learn to control how far it comes back with speed, not just spin.',
+      'A straight shot where the cue ball comes back toward you. It must still be spinning ' +
+      'backward when it reaches the object ball. Use it when the next ball is behind the shot.',
     tips: [
-      'Aim is unchanged from the stop shot: a straight line at the ghost ball. Draw is entirely a ' +
-        'tip-placement and speed skill.',
-      'Strike low (about 60% below center), keep the cue level, and follow through. Decelerating into the ball is ' +
-        'the number one cause of a whiffed or weak draw.',
-      'Classic miss: aiming too low causes a miscue (the tip slips off the ball); if that happens back ' +
-        'off the spin slightly and add a touch more speed instead.',
-      'Feel cue: a good draw stroke feels like you are trying to drive the tip through the cue ball, ' +
-        'not just tap it.',
+      'Hit below center with the cue as level as you can. Raising the back of the cue takes ' +
+        'away draw.',
+      'Go no lower than halfway from the center to the bottom edge. Past that, the tip is ' +
+        'likely to slip off.',
+      'For more draw, hit a little lower or firmer. The cloth wears backspin off on the way, ' +
+        'so long and soft shots lose the most.',
+      'If the cue ball stops dead, the backspin ran out just as it arrived. Move closer or hit ' +
+        'firmer.',
     ],
     balls: [
       { id: 'cue', x: 64.54, y: 23.69 },
@@ -99,17 +96,15 @@ export const SHOTS: ShotDef[] = [
     category: 'Cut Shots',
     difficulty: 1,
     description:
-      'A gentle cut, about a 15° angle between the cue ball’s path and the object ' +
-      "ball's path to the pocket, roughly a three-quarter-ball hit (fullness ≈ 0.74). This is about " +
-      'as forgiving as cuts get; use it to build the ghost-ball habit before tackling sharper cuts.',
+      'A slight cut, close to a three-quarter-ball hit: the cue ball covers about three quarters ' +
+      'of the object ball as you look at it. Start here to learn the ghost ball, the spot the ' +
+      'cue ball must fill at contact.',
     tips: [
-      'Picture the ghost ball, an imaginary cue ball touching the object ball exactly on the line to ' +
-        'the pocket, and aim your real cue ball’s center at that spot.',
-      'At this shallow an angle you are hitting fairly full (fullness = 1 − sin(cut) ≈ 0.74, roughly a ' +
-        'three-quarter-ball hit). The classic miss is over-cutting, because the angle looks bigger than ' +
-        'it is from behind the cue ball.',
-      'Keep speed moderate and stun (a dead-center hit) so you can see the tangent-line relationship clearly before ' +
-        'adding spin to later shots.',
+      'Picture a ball touching the 4, on the far side from the pocket and in line with it. ' +
+        'Send the center of the cue ball to the center of that ball.',
+      'Check your aim line: it passes about halfway between the center and the edge of the 4.',
+      'Hit slightly below center so the cue ball slides into the 4. It then leaves almost ' +
+        'square to the 4’s path.',
     ],
     balls: [
       { id: 'cue', x: 55.12, y: 17.27 },
@@ -125,16 +120,14 @@ export const SHOTS: ShotDef[] = [
     category: 'Cut Shots',
     difficulty: 2,
     description:
-      'A textbook 30° cut, roughly a three-quarter-ball hit. This is the angle where most players’ ' +
-      'fullness estimation starts to break down, so use the ghost ball and the fraction readout together ' +
-      'until the picture is automatic.',
+      'A 30° cut is a half-ball hit: the cue ball covers half of the object ball as you look at ' +
+      'it. It is the easiest cut to picture, so use it to judge thinner and fuller ones.',
     tips: [
-      'Fullness ≈ 1 − sin(cut angle): at 30° that’s exactly 0.5, the classic half-ball hit and the ' +
-        'single most useful mental anchor in cut-shot aiming.',
-      'Find the ghost ball first, then find the line from your cue ball to it. Don’t aim at the ' +
-        'object ball itself.',
-      'Classic miss: under-cutting (hitting fuller than needed) because the eye is drawn to the object ' +
-        'ball instead of the ghost-ball contact point.',
+      'Aim the center of the cue ball at the outside edge of the 5. That is a half-ball hit.',
+      'Check it against the ghost ball, the spot the cue ball fills at contact. Both should ' +
+        'give the same line.',
+      'If the 5 keeps missing on the full side, aim slightly thinner. Friction between the ' +
+        'balls, called throw, is near its largest at this angle on a slow, sliding hit.',
     ],
     balls: [
       { id: 'cue', x: 28.61, y: 38.05 },
@@ -150,19 +143,16 @@ export const SHOTS: ShotDef[] = [
     category: 'Cut Shots',
     difficulty: 3,
     description:
-      'A thinner-than-half-ball hit (fullness ≈ 0.29, well past the classic 30° "half-ball" cut) into a ' +
-      'side pocket, which has a narrower effective mouth than a corner and punishes a mis-hit angle ' +
-      'harder. This is the shot where the tangent line first becomes something you need to actively ' +
-      'manage, not just watch.',
+      'A 45° cut into a side pocket, a little fuller than a quarter-ball hit. The side pocket is ' +
+      'wider than a corner, but this ball comes at it from an angle, and that makes the opening ' +
+      'play smaller.',
     tips: [
-      'At 45° you are already well thinner than a half-ball hit (fullness = 1 − sin(45°) ≈ 0.29). ' +
-        'Picture the ghost ball sitting mostly beside the object ball, with only a sliver of overlap.',
-      'Side pockets accept the ball over a narrower window than corners. Small aiming errors that a ' +
-        'corner pocket forgives will rattle or miss here.',
-      'With a dead-center hit (stun) the cue ball will depart along the tangent line, 90° from the object ball’s ' +
-        'path. After taking this shot, watch where the cue ball goes to internalize the 90° rule.',
-      'Classic miss: cutting a side pocket too full sends the object ball into the near jaw; picture the ' +
-        'ghost ball precisely rather than eyeballing the pocket opening.',
+      'Aim the center of the cue ball just outside the edge of the 6, by a little less than ' +
+        'half the ball’s radius.',
+      'Read the miss. Too full and the 6 goes to the far side of the pocket; too thin and it ' +
+        'hits the cushion before the pocket.',
+      'Check where the cue ball is going. Sliding, it leaves almost square to the 6’s path; ' +
+        'rolling, it heads toward the bottom-right corner.',
     ],
     balls: [
       { id: 'cue', x: 14.36, y: 39.87 },
@@ -178,18 +168,14 @@ export const SHOTS: ShotDef[] = [
     category: 'Cut Shots',
     difficulty: 4,
     description:
-      'A thin cut of roughly 60°, only a sliver of the object ball is struck (fullness ≈ 0.13). Thin ' +
-      'cuts need noticeably more speed than they look like they need, because so little of the cue ' +
-      'ball’s energy transfers into the object ball.',
+      'A thin cut that clips about an eighth of the object ball. The object ball leaves with ' +
+      'only about half of the cue ball’s speed, and the cue ball keeps most of its own.',
     tips: [
-      'The ghost ball is now most of a ball-width away from the object ball. Trust the geometry, not ' +
-        'the "feel" of the shot, which will scream that you’re about to miss.',
-      'Add extra speed: a thin cut transfers only a small fraction of the cue ball’s energy, so the ' +
-        'object ball needs a harder hit to reach the pocket at a useful pace.',
-      'Classic miss: flinching thin and steering the cue tip off-line at the last instant. Keep the ' +
-        'stroke smooth and committed all the way through.',
-      'Cut-induced throw is at its largest on thin cuts like this. Expect the object ball to drift ' +
-        'slightly thicker than the pure geometric line, and compensate by aiming a hair thinner.',
+      'Aim the center of the cue ball outside the edge of the 7, by about three quarters of ' +
+        'the ball’s radius. Trust that line and stay down.',
+      'Hit it firmer than a full shot of the same length. The 7 gets only about half the ' +
+        'speed.',
+      'Plan for the cue ball first. It is still moving fast when it reaches the top rail.',
     ],
     balls: [
       { id: 'cue', x: 26.02, y: 19.17 },
@@ -210,20 +196,19 @@ export const SHOTS: ShotDef[] = [
     category: 'Spin & English',
     difficulty: 3,
     description:
-      'On this cut the object ball naturally breaks to the left as it leaves the cue ball. "Outside" ' +
-      'english here is right-hand spin, struck on the side opposite the direction of the cut. ' +
-      'Outside english fights the natural cut-induced throw, so the object ball holds closer to the pure ' +
-      'geometric line, which is useful when you need precision on a cut you’ve calculated carefully.',
+      'English is sidespin. Outside english is on the side away from the direction of the cut: ' +
+      'the 8 goes left, so you hit right of center. It can cancel throw, the friction that drags ' +
+      'an object ball toward the cue ball’s line, and it changes how the cue ball leaves the ' +
+      'rail.',
     tips: [
-      'Cut-induced throw always pushes the object ball a little extra in the direction of the cut; ' +
-        'outside english (spin opposite that direction) partially cancels it out, so aim can stay ' +
-        'closer to the "pure" ghost-ball line.',
-      'Because outside english fights the throw, you may need to aim marginally fuller than pure ' +
-        'geometry suggests to compensate for the reduced throw.',
-      'Watch the cue ball after contact: outside english also curves its path off the tangent line, ' +
-        'which is exactly what makes it useful for controlling position after a cut.',
-      'Classic miss: overdoing the spin and catching the rail wrong afterward. Start around 40–50% right english ' +
-        'and adjust from there.',
+      'Use a little. The right amount lets the two balls roll off each other like gears, so ' +
+        'there is no throw and you can aim at the ghost ball.',
+      'With more than that, the throw reverses and the 8 goes thinner. Aim slightly fuller to ' +
+        'allow for it.',
+      'Watch the cue ball at the bottom rail. Right english sends it off wider to the left and ' +
+        'keeps its speed up.',
+      'Expect the cue ball to start slightly left of where the cue points. This is called ' +
+        'squirt, and every cue has its own amount.',
     ],
     balls: [
       { id: 'cue', x: 52, y: 34 },
@@ -239,18 +224,18 @@ export const SHOTS: ShotDef[] = [
     category: 'Spin & English',
     difficulty: 3,
     description:
-      'This cut sends the object ball breaking to the right. "Inside" english here is right-hand spin ' +
-      ', struck on the same side as the cut direction. Inside english adds to the natural throw, ' +
-      'so the object ball drifts thicker than pure geometry, but it also sends the cue ball to useful ' +
-      'positions on the rail that stun or outside english can’t reach.',
+      'Inside english is sidespin on the same side as the cut: the 9 goes right, so you hit ' +
+      'right of center. It does not cancel throw. You use it for what the cue ball does at the ' +
+      'rail.',
     tips: [
-      'Inside english amplifies cut-induced throw, so you generally need to aim a touch thinner than the ' +
-        'pure ghost-ball line to compensate.',
-      'Inside english is what lets you curve the cue ball toward a rail it wouldn’t naturally reach. ' +
-        'Plan the position play, then pick inside vs outside accordingly.',
-      'Classic miss: not compensating for the extra throw and clipping the object ball fuller than ' +
-        'intended, sending it wide of the pocket.',
-      'Start conservative, about 40% english. Inside english is less forgiving of over-application than outside.',
+      'Aim slightly thinner than the ghost ball. Throw still drags the 9 toward the cue ball’s ' +
+        'line, so it comes out full.',
+      'Watch the cue ball at the top rail. Right english pushes it to the right as it comes ' +
+        'off.',
+      'Expect the cue ball to start slightly left of where the cue points. Learn how much your ' +
+        'own cue does this.',
+      'Use it only when you need that rail path. The same shot without english is easier to ' +
+        'pot.',
     ],
     balls: [
       { id: 'cue', x: 52, y: 8 },
@@ -266,17 +251,17 @@ export const SHOTS: ShotDef[] = [
     category: 'Spin & English',
     difficulty: 3,
     description:
-      'A soft cut where the real point is what happens after the pot: pulling the cue ball well back ' +
-      'off the tangent line for a better angle on the next shot. Speed control matters as much ' +
-      'as spin here; too much and you overshoot position, too little and the draw never "grabs."',
+      'A nearly straight pot where you bring the cue ball back for the next shot. The skill is ' +
+      'choosing how far it comes back.',
     tips: [
-      'With backspin, the cue ball departs the tangent line and curves backward. The more draw and the ' +
-        'more cloth-time before contact, the further back it comes.',
-      'Play this one soft and full-blooded rather than hard and clipped. A smooth, unhurried stroke ' +
-        'gives the draw time to bite before impact.',
-      'Classic miss: decelerating through the stroke, which kills the draw and leaves the cue ball ' +
-        'stranded near the contact point instead of at your intended position.',
-      'Feel cue: think "low, slow, long follow-through" rather than "hit it low and hard."',
+      'Pick a spot for the cue ball before you get down. Judge the shot by how close you ' +
+        'finish.',
+      'Hit low enough and firm enough that the backspin lasts to the 10. Distance and slow ' +
+        'speed both wear it off.',
+      'For a medium draw, try a lower hit at an easier speed. That is easier to control than a ' +
+        'hard hit nearer the center.',
+      'Watch the path. The cue ball starts out sideways, almost square to the 10’s path, then ' +
+        'bends back.',
     ],
     balls: [
       { id: 'cue', x: 50.82, y: 24.37 },
@@ -292,18 +277,17 @@ export const SHOTS: ShotDef[] = [
     category: 'Spin & English',
     difficulty: 3,
     description:
-      'Heavy topspin struck with real pace so the cue ball "jumps" through the tangent line right after ' +
-      'contact instead of drifting onto it gradually. It is the classic power-position tool for closing ' +
-      'big distances down the table.',
+      'A firm shot with a lot of topspin. The cue ball first runs sideways, almost square to the ' +
+      'object ball’s path, then bends forward. Use it to send the cue ball a long way after a ' +
+      'nearly full hit.',
     tips: [
-      'Load up on topspin (strike near the very top of the ball) and swing with authority. Force follow needs both ' +
-        'spin and speed to overcome the tangent-line deflection.',
-      'The harder you hit a force-follow shot, the straighter through the object ball the cue ball will ' +
-        'travel, almost ignoring the 90° tangent-line rule. That’s the whole point.',
-      'Classic miss: too much elevation on the back of the stroke turns this into a masse-like miscue; ' +
-        'keep the cue as level as your bridge allows.',
-      'Use this when you need the cue ball to cover a lot of table fast. It is a blunt instrument, not ' +
-        'a precision one.',
+      'Hit above center, but no higher than halfway to the top edge. Past that, the tip is ' +
+        'likely to slip off.',
+      'Allow for the bend. The harder you hit, the farther the cue ball runs sideways before ' +
+        'it turns forward.',
+      'Keep the cue as level as you can.',
+      'Try it at medium speed first. A softer shot turns forward sooner and is easier to ' +
+        'place.',
     ],
     balls: [
       { id: 'cue', x: 48.04, y: 35.09 },
@@ -315,22 +299,22 @@ export const SHOTS: ShotDef[] = [
   },
   {
     id: 'stun-run-through',
-    name: 'Stun Run-Through',
+    name: 'Stun and the Tangent Line',
     category: 'Spin & English',
     difficulty: 2,
     description:
-      'A pure stun shot (dead-center hit) on a moderate cut, played with enough speed that the cue ball "runs ' +
-      'through" a good distance along the tangent line before friction pulls it into natural roll. This ' +
-      'is the cleanest demonstration of the tangent-line (90°) rule you will find.',
+      'Stun means the cue ball is sliding, with no forward or backward roll, when it hits. On a ' +
+      'cut it then leaves along the tangent line, which is square to the object ball’s path. ' +
+      'Knowing that line tells you where the cue ball will go.',
     tips: [
-      'With zero vertical spin, the cue ball must depart at exactly 90° from the object ball’s path. ' +
-        'Watch it happen and commit that picture to memory.',
-      'Speed determines how far the cue ball slides along the tangent line before rolling naturally: ' +
-        'more speed, more slide, more distance.',
-      'Classic miss: an accidental sliver of follow or draw from an off-center hit, which bends the cue ' +
-        'ball off the true tangent line and ruins your position read.',
-      'This is the shot to groove until the 90° rule becomes instinctive. It underlies almost all ' +
-        'cut-shot position play.',
+      'Find the line before you shoot. Start at the ghost ball and look at a right angle to ' +
+        'the 12’s path to the pocket.',
+      'Hit slightly below center, and lower from farther back, so the cue ball is still ' +
+        'sliding at contact.',
+      'Expect the real path to be a few degrees forward of square. If it bends forward much ' +
+        'more, the cue ball was rolling.',
+      'Change only the speed and shoot again. A softer hit arrives with some roll and bends ' +
+        'forward; a firmer one holds the line.',
     ],
     balls: [
       { id: 'cue', x: 30.49, y: 13.53 },
@@ -350,17 +334,18 @@ export const SHOTS: ShotDef[] = [
     category: 'Bank Shots',
     difficulty: 3,
     description:
-      'The object ball banks off the near (bottom) rail and travels the width of the table into the top ' +
-      'side pocket. Use the mirror system: reflect the pocket across the rail line, and the reflected ' +
-      'aim point tells you exactly where to send the object ball.',
+      'The object ball bounces off the bottom rail and crosses the table into the top side ' +
+      'pocket. The mirror line gives you a place to start: the ball leaves the rail at about the ' +
+      'angle it arrived. Speed, roll and spin then move it.',
     tips: [
-      'Mirror system: imagine the side pocket reflected through the rail like a mirror image below the ' +
-        'table. Aim the object ball at that mirrored point and the rail does the rest.',
-      'The cue-to-object hit is fairly full here (~15° cut). Banks are hard enough without adding a ' +
-        'tricky cut on top, so keep this contact clean.',
-      'Classic miss: aiming at the rail itself instead of the mirrored pocket point. The mirror point is ' +
-        'usually well past where your eye wants to look.',
-      'Banks lose some energy at the cushion, so hit with a bit more pace than the equivalent straight shot.',
+      'Picture the pocket as far below the rail as it is above it. Aim the 13 at that mirror ' +
+        'pocket.',
+      'Measure from where the center of the ball turns, one ball radius out from the cushion’s ' +
+        'nose. The diamonds sit farther back, so a line to a diamond is a different line.',
+      'Miss to the right and the bank ran long, so send the 13 into the rail a little farther ' +
+        'left. Miss to the left and do the opposite.',
+      'Use the same speed every time while you learn. A firmer bank usually comes off ' +
+        'straighter, and a softer one wider.',
     ],
     balls: [
       { id: 'cue', x: 35.5, y: 33.5 },
@@ -376,17 +361,16 @@ export const SHOTS: ShotDef[] = [
     category: 'Bank Shots',
     difficulty: 3,
     description:
-      'A one-rail bank off the top cushion into the far corner pocket. Corner-pocket banks are more ' +
-      'forgiving than side-pocket banks because the pocket mouth is wider, which makes this a good shot ' +
-      'for learning to trust the mirror system under a bit less pressure.',
+      'A one-rail bank off the top rail into the bottom-right corner. The mirror line is where ' +
+      'you start, and your table’s cushions tell you the rest.',
     tips: [
-      'Reflect the corner pocket across the top-rail line to get your mirror aim point, then aim the ' +
-        'object ball at it exactly as you would a normal pocket shot.',
-      'Keep the cue-to-object contact fairly full (~15° here) so the bank angle itself is the main ' +
-        'variable you’re controlling.',
-      'Classic miss: misjudging the rail’s cushion return. Real cushions aren’t perfect mirrors, so ' +
-        'once you’re comfortable with the geometry, start noting whether your table’s rail runs a ' +
-        'touch long or short and adjust your aim point slightly.',
+      'Picture the corner pocket the same distance beyond the top rail, and aim the 14 at it. ' +
+        'Measure from one ball radius out from the cushion’s nose.',
+      'If the 14 hits the right rail first, the bank ran long. Send it into the top rail a ' +
+        'little sooner.',
+      'If it hits the bottom rail first, the bank came up short. Send it into the top rail a ' +
+        'little later.',
+      'Keep your speed the same from shot to shot. A change of speed changes the angle.',
     ],
     balls: [
       { id: 'cue', x: 42, y: 14 },
@@ -398,20 +382,20 @@ export const SHOTS: ShotDef[] = [
   },
   {
     id: 'bank-long-rail',
-    name: 'Long-Rail Bank',
+    name: 'Long Bank off the End Rail',
     category: 'Bank Shots',
     difficulty: 4,
     description:
-      'The object ball sits near the left cushion and banks the long way down that same rail into the ' +
-      'far corner, a long, shallow-angle bank that magnifies any aiming error, so precision with the ' +
-      'mirror point matters even more than usual.',
+      'The object ball bounces off the left end rail and runs the length of the table to the ' +
+      'bottom-right corner. After the rail it travels about eight diamonds, so a small error in ' +
+      'the angle grows.',
     tips: [
-      'Because the bank travels almost the full length of the table after the rail, small errors in the ' +
-        'mirror aim point are magnified. Take extra care lining up the object ball’s initial direction.',
-      'The rail entry angle into the pocket is shallow and forgiving here, but getting there requires an ' +
-        'accurate line off the cushion. Trust the mirrored pocket point over instinct.',
-      'Classic miss: under-hitting it. A long-rail bank needs noticeably more speed than it looks like, ' +
-        'or the object ball dies before it ever reaches the pocket.',
+      'Picture the corner pocket the same distance beyond the left rail, and aim the 15 at it. ' +
+        'Measure from one ball radius out from the cushion’s nose.',
+      'Hit it firmly enough to run the full length. The 15 loses speed at the cushion.',
+      'If it hits the bottom rail before the corner, it ran long. Aim higher on the left rail.',
+      'If it hits the right rail above the corner, it came up short. Aim lower on the left ' +
+        'rail.',
     ],
     balls: [
       { id: 'cue', x: 34.31, y: 39.01 },
@@ -427,21 +411,17 @@ export const SHOTS: ShotDef[] = [
     category: 'Bank Shots',
     difficulty: 4,
     description:
-      'A long diagonal bank off the bottom rail into the far top-left corner, struck with running ' +
-      '(outside) english on the cue ball. The english alters cut-induced throw at the moment of contact, ' +
-      'subtly changing the object ball’s angle into the rail, and therefore the bank’s angle out. ' +
-      'This is an intentionally fuller-contact shot, so it’s exempt from the tight cut-angle rule that ' +
-      'governs the other banks.',
+      'Running english is spin that turns a ball the way it would roll along the rail, and it ' +
+      'makes the bank longer. The cue ball can pass a little spin to the object ball, always in ' +
+      'the opposite direction. You use it when the plain bank comes up short.',
     tips: [
-      'Running english (spin that matches the roll direction the object ball will take off the rail) ' +
-        'subtly changes throw at contact, which shortens or lengthens the resulting bank angle. It’s a ' +
-        'fine-tuning tool once your basic mirror-system aim is close.',
-      'Start with the pure mirror-system aim point, then dial in english to nudge the bank angle rather ' +
-        'than trying to compute the adjustment analytically at the table.',
-      'Classic miss: using so much english that the throw adjustment overwhelms your base aim. Apply it ' +
-        'as a small correction, not the primary aiming method.',
-      'Because this bank is longer and fuller-hit than the others, it can take extra pace; don’t be ' +
-        'afraid to commit to the stroke.',
+      'Learn the plain bank first. Add spin only to change an angle you already know.',
+      'The 1 moves left along the bottom rail, so running spin comes from left english on the ' +
+        'cue ball. Right english does the opposite and shortens the bank.',
+      'The cut itself gives the 1 some spin the wrong way. A little left english only cancels ' +
+        'that, and more makes the bank run.',
+      'Allow for throw. English also changes the line the 1 takes to the rail, so check that ' +
+        'first when you miss.',
     ],
     balls: [
       { id: 'cue', x: 83.11, y: 36.6 },
@@ -461,17 +441,17 @@ export const SHOTS: ShotDef[] = [
     category: 'Kick Shots',
     difficulty: 3,
     description:
-      'The cue ball has no straight path to the object ball, so it banks off the bottom rail first. Use ' +
-      'the same mirror system as a bank shot, but in reverse: mirror the object ball across the rail and ' +
-      'send the cue ball straight at the mirrored point for a full, direct hit.',
+      'On a kick, the cue ball hits a rail before it hits the object ball. You need it when ' +
+      'another ball blocks the straight path. Here the path is open, so you can learn the angle.',
     tips: [
-      'Mirror system for kicks: reflect the object ball across the rail you’ll use, then aim the cue ' +
-        'ball at that mirrored position exactly as if it were a straight shot to that spot.',
-      'This is set up as a full hit. The cue ball should contact the object ball squarely, not cut it, ' +
-        'so precision on the rail line is everything.',
-      'Classic miss: aiming at the rail cushion by eye instead of computing the true mirror point. The ' +
-        'correct aim spot is often further along the rail than intuition suggests.',
-      'Kick with a firm, stun-like stroke (tip dead center) so the rail rebound behaves predictably.',
+      'Picture the 2 the same distance below the bottom rail, and aim the cue ball at it. ' +
+        'Measure from one ball radius out from the cushion’s nose.',
+      'Use that line as a start. A cue ball that is rolling at the rail comes off wider than ' +
+        'one that is sliding.',
+      'If the cue ball comes off too wide, hit the rail a little nearer to you. If it comes ' +
+        'off too straight, hit it farther away.',
+      'Keep the tip on the center line, left to right. Sidespin changes the angle off the ' +
+        'rail.',
     ],
     balls: [
       { id: 'cue', x: 30, y: 15 },
@@ -487,16 +467,17 @@ export const SHOTS: ShotDef[] = [
     category: 'Kick Shots',
     difficulty: 4,
     description:
-      'A long kick from one corner of the table to the object ball waiting near the far corner, banking ' +
-      'off the top rail along the way. The distance magnifies any error in the mirror point, and the ' +
-      'shot needs real pace to survive the full length of the table plus the rail.',
+      'A long kick off the top rail to a ball near the top-right corner. The cue ball travels ' +
+      'about six diamonds to the rail and only a few inches after it, so where it meets the rail ' +
+      'matters most.',
     tips: [
-      'Same mirror system as any kick, just over a much longer distance. Small angular errors near the ' +
-        'cue ball become large positional errors by the time the ball reaches the rail.',
-      'Commit to extra speed: this kick has to cross nearly the whole table twice (down to the rail, then ' +
-        'back across) and will die short if struck timidly.',
-      'Classic miss: misjudging cushion speed loss over a long kick. Real cushions return a bit less ' +
-        'cleanly the harder and longer the shot, so lean toward more pace than the pure geometry implies.',
+      'Picture the 3 the same distance above the top rail, and aim the cue ball at it. Measure ' +
+        'from one ball radius out from the cushion’s nose.',
+      'Pick the exact spot on the rail and watch whether you hit it. Over this distance, a ' +
+        'small aiming error moves that spot a lot.',
+      'Use enough speed that some ball still reaches a rail after the hit. If none does and ' +
+        'nothing is potted, it is a foul.',
+      'Avoid sidespin. It changes both the start of the path and the angle off the rail.',
     ],
     balls: [
       { id: 'cue', x: 15, y: 10 },
@@ -516,18 +497,16 @@ export const SHOTS: ShotDef[] = [
     category: 'Advanced',
     difficulty: 4,
     description:
-      'Cue ball drives the first object ball into a second ball, which then drops in the corner. Combos ' +
-      'compound aiming error at every link in the chain: the first ball must send the second ball’s ' +
-      'ghost ball nearly dead-on, so treat this as two ghost-ball problems chained together, not one.',
+      'The cue ball sends the 4 into the 12, and the 12 goes in the corner. A small error on the ' +
+      'first ball grows on the second, so look for combinations that are short and nearly ' +
+      'straight.',
     tips: [
-      'Work backward: find the ghost ball for the second ball’s pocket first, then aim the first ball ' +
-        'at that ghost-ball spot as if it were the pocket.',
-      'Keep the "kink" where the balls change direction small. The straighter the three balls line up, ' +
-        'the more forgiving the combo is to small errors.',
-      'Classic miss: aiming the cue ball at the first object ball’s pocket line instead of at the point ' +
-        'that actually sends it into the second ball’s ghost-ball position.',
-      'Use stun (a dead-center hit) and no side spin. Spin adds throw uncertainty on the first contact that then ' +
-        'gets amplified through the second.',
+      'Work backward. Find the spot the 4 must fill to send the 12 to the pocket, then aim the ' +
+        '4 at that spot.',
+      'Then aim the cue ball at the 4 as if that spot were its pocket.',
+      'Leave out sidespin. It throws the 4 off line, and the 12 multiplies the error.',
+      'If the 12 misses on the full side, aim the 4 slightly thinner. Throw is stronger on ' +
+        'slow shots.',
     ],
     balls: [
       { id: 'cue', x: 36.27, y: 28.67 },
@@ -544,20 +523,17 @@ export const SHOTS: ShotDef[] = [
     category: 'Advanced',
     difficulty: 5,
     description:
-      'Pot the object ball with a pure stun stroke (tip dead center), and the cue ball, instead of stopping, ' +
-      'slides off along the tangent line (90° from the object ball’s path) and caroms into a second ' +
-      'ball waiting on that exact line. This shot only works because a stun shot always departs the ' +
-      'tangent line, which makes the carom’s destination fully predictable.',
+      'The 5 goes in the top-right corner, and the cue ball glances off it into the 13. It works ' +
+      'because a cue ball that is sliding at contact leaves along the tangent line, almost ' +
+      'square to the 5’s path.',
     tips: [
-      'The tangent line runs perpendicular to the object ball’s path through the ghost-ball contact ' +
-        'point. The second ball is sitting right on it, which is why a pure stun sends the cue ball ' +
-        'straight into it.',
-      'Any vertical spin (follow or draw) will pull the cue ball off this line and miss the carom entirely. ' +
-        'keep the tip dead center.',
-      'Pocket the first ball with a clean, moderate-paced stroke; too soft and the cue ball won’t carry ' +
-        'the 12–20 inches to the second ball, too hard and it may run past or scatter it wildly.',
-      'This is about as clear a proof of the 90° rule as you’ll find: once you can call this carom, you ' +
-        'understand the tangent line at a level most players never reach.',
+      'Hit slightly below center so the cue ball is sliding, not rolling, when it reaches the ' +
+        '5.',
+      'If the cue ball passes the 13 on the side nearer the top-right corner, it was rolling. ' +
+        'Hit lower or firmer.',
+      'If it passes on the other side, it still had backspin. Hit a little higher.',
+      'Expect to hit the 13 slightly off center. The real path is a few degrees forward of ' +
+        'square.',
     ],
     balls: [
       { id: 'cue', x: 27.09, y: 31.85 },
@@ -574,18 +550,18 @@ export const SHOTS: ShotDef[] = [
     category: 'Advanced',
     difficulty: 3,
     description:
-      'The object ball sits frozen against the bottom cushion. Because it’s touching the rail, the cue ' +
-      'ball can only approach from above, and the object ball can only travel along or away from the rail, ' +
-      'never into it. This is a common leave in real games and rewards a precise, low-nerves cut.',
+      'The object ball is touching the bottom rail, and you cut it along the rail to the corner. ' +
+      'Hitting the ball and the rail at the same moment looks right, but without sidespin throw ' +
+      'pushes the ball into the rail and it can bounce out.',
     tips: [
-      'Approach only from the open side. The rail blocks any contact angle that would require the object ' +
-        'ball to travel toward the cushion it’s frozen to.',
-      'Aim the ghost ball exactly as usual; frozen-rail shots are unusually precise because there is zero ' +
-        'margin for error on the "into the rail" side of the ghost ball.',
-      'Classic miss: too much follow, which can drive the cue ball into the rail right behind the object ' +
-        'ball and kill your position. Keep spin modest and stun-leaning on frozen-rail shots.',
-      'Because the object ball is hugging the cushion, throw is slightly reduced on that side. Aim true ' +
-        'to the geometric line rather than over-compensating.',
+      'With no sidespin, aim to touch the cushion just before the 6. The cue ball then meets ' +
+        'the 6 while the cushion is squeezed.',
+      'Aim farther ahead of the 6 for a fast shot or soft cushions. Aim closer to it for a ' +
+        'slow shot or stiff ones.',
+      'If the 6 comes off the rail, look at where the cue ball landed first. Move that spot a ' +
+        'little and try again.',
+      'When you come in at a steep angle to the rail, inside english helps. Here that is left ' +
+        'of center, and it carries the cue ball along the rail toward the 6.',
     ],
     balls: [
       { id: 'cue', x: 60, y: 12 },
