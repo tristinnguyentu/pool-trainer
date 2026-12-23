@@ -382,6 +382,7 @@ export function App() {
   const mirrorPanel = (
     <MirrorWalkthroughPanel
       shot={scene.shot}
+      guides={guides}
       step={mirrorStep}
       onStart={startMirror}
       onStep={setMirrorStep}

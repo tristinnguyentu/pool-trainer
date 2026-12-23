@@ -181,7 +181,7 @@ real cushions returning a ball at about the same angle. `aimOffMirrorDeg` measur
 signed correction to the cue launch line for kicks and the object's departure line for
 banks. `reboundOffMirrorDeg` compares the first cushion's incoming incidence to its
 outgoing incidence after regaining roll, without intervening contacts. Positive means
-longer than mirror. The figure identifies this as output from this app's model; table
+longer than mirror. The walkthrough's last caption gives it as output from this app's model; table
 cushions differ, so players must find their own correction.
 
 ## Renderer contract (both views)

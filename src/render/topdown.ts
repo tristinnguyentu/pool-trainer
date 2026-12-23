@@ -153,17 +153,6 @@ export function renderTopDown(ctx: CanvasRenderingContext2D, view: View): void {
     drawTopDownStick(ctx, t, view);
   }
 
-  if (!view.animating && view.guides?.aimOffMirrorDeg != null) {
-    const delta=view.guides.aimOffMirrorDeg, rebound=view.guides.reboundOffMirrorDeg;
-    const lines=[`In this app's model: ${rebound == null ? 'no return predicted' : Math.abs(rebound)<0.1 ? 'near mirror' : rebound>0 ? 'longer than mirror' : 'shorter than mirror'}`,
-      `Aim moved ${delta>=0?'+':''}${delta.toFixed(1)}° from mirror`];
-    ctx.font='11px sans-serif'; ctx.textAlign='left';
-    lines.forEach((line,i)=>{
-      const y=cssH-28+i*14;
-      ctx.fillStyle='rgba(0,0,0,0.75)'; ctx.fillRect(7,y-10,ctx.measureText(line).width+10,14);
-      ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.fillText(line,12,y);
-    });
-  }
   ctx.restore();
 }
 
