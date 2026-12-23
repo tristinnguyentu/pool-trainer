@@ -1062,6 +1062,235 @@ button {
   border-color: var(--focus);
 }
 
+/* ---------- practice: log cards and plan page ---------- */
+
+.practice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.practice-card p,
+.practice-notice p,
+.practice-moved p {
+  margin: 0;
+}
+
+.practice-card h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.practice-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+
+.practice-setup {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practice-help,
+.practice-dim {
+  color: var(--text-dim);
+}
+
+.practice-log-row,
+.practice-count,
+.practice-actions,
+.practice-moved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.practice-moved p {
+  flex: 1 1 160px;
+}
+
+.practice-actions:empty {
+  display: none;
+}
+
+.practice-count {
+  flex-wrap: nowrap;
+}
+
+.practice-count output {
+  min-width: 1.3em;
+  text-align: right;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-count .speed-select {
+  margin: 0;
+}
+
+.practice-card .stepper-btn,
+.practice-log-row .btn {
+  min-width: 44px;
+  height: 44px;
+}
+
+.practice-log-row .btn {
+  padding-inline: 12px;
+}
+
+.practice-save {
+  margin-left: auto;
+}
+
+.practice-card [aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ladder-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ladder-top .btn {
+  flex: none;
+  padding-inline: 12px;
+}
+
+.ladder-status {
+  outline-offset: 4px;
+}
+
+.ladder-position {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ladder-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ladder-buttons .btn {
+  min-height: 56px;
+  font-size: 17px;
+}
+
+.practice-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  border: 1px solid var(--warn);
+  border-radius: 6px;
+}
+
+.practice-trouble {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 15px;
+  text-align: left;
+  color: var(--warn);
+  background: var(--bg-card);
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.practice-page .basics-h {
+  margin: 22px 0 8px;
+}
+
+.practice-plan,
+.practice-history,
+.practice-history ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practice-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.practice-plan-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px;
+  font-size: 15px;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.practice-plan-btn:hover {
+  border-color: var(--felt-light);
+}
+
+.practice-plan-btn span,
+.practice-dim {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.practice-dim {
+  margin: 0 0 6px;
+}
+
+.practice-history > li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.practice-link {
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--focus);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.practice-history ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.practice-history ol li {
+  padding: 3px 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-card);
+  border-radius: 6px;
+}
+
 /* ---------- canvas zoom controls ---------- */
 
 .zoom-controls {

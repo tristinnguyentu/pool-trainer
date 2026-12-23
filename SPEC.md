@@ -361,3 +361,61 @@ survive a 320px-wide screen and a fingertip. Breakpoints live in
   so iOS does not zoom on focus, and gesture wording in the hint bar when the pointer is coarse.
 - `100dvh` sizing plus `env(safe-area-inset-*)` padding and `viewport-fit=cover`; the body never
   scrolls or rubber-bands (`overscroll-behavior: none`).
+
+## Real-table practice
+
+The player places the balls on a real table, shoots, records the result, and is shown what to work on next. The main
+use is a phone in one hand beside the table.
+
+**Diamonds.** The table is 8 x 4 diamonds, so one diamond is 12.5" here and the same share of any 7, 8 or 9 ft table.
+Long rails have marks at 1 to 7 (4 is the side pocket), end rails at 1 to 3. Setup readouts give each ball's center in
+diamonds from its nearest end and nearest long rail. A ball touching a rail reads "frozen to the ... rail".
+
+**Lesson sets.** Every shot in `SHOTS` has a card with its setup, what counts as a make, and a count out of 5, 10, 15 or
+20. A dragged ball makes it a different shot, so logging is blocked until Reset.
+
+**Ladders** (`src/practice/ladders.ts`). Progressive practice as devised by Bob Jewett, with the rule as Dr. Dave
+Alciatore gives it in Billiards Digest, May 2012. The stop and follow targets are this app's own.
+
+- Each make moves the cue ball back 1 diamond until the first miss. A miss moves it 0.5 closer; every later make moves
+  it back 0.5. The position stays between the ladder's start and 7.
+- A set is 10 shots. The score is the position after the tenth.
+- All balls sit on the line from the bottom-right pocket to the left end's middle diamond. Position n is
+  `x = 100 - 12.5n, y = 12.5n / 4`.
+- State is always replayed from the list of results, so Undo drops the last one.
+- Each rung is an ordinary `ShotDef` whose id is the ladder's id. At every rung, half steps included, the sim must pot
+  the ball without a scratch. Power and spin are data on the ladder.
+
+| Ladder | Object ball at | Cue ball starts at | Cue ball target |
+|---|---|---|---|
+| Stop | 1 | 2 | stops within half a diamond of the hit |
+| Follow | 2 | 3 | rolls on past diamond 1 |
+| Draw | 0.5 | 1 | comes back past diamond 1 |
+
+**Practice plan** (`src/practice/plan.ts`). Three different items: the ladder finished longest ago (never first), the
+easiest lesson not logged yet, and the lesson with the lowest make rate over its last 3 sets. Once every lesson is
+logged, the second is the next weakest; before any is logged, the third is the next easiest.
+
+**Stored data.** `src/practice/` is pure: the clock, ids and storage are passed in. `src/ui/hooks/usePracticeLog.ts`
+supplies them.
+
+| localStorage key | Holds |
+|---|---|
+| `pool-trainer:practice-log` | `{ v: 1, entries: Entry[] }` |
+| `pool-trainer:ladders-in-progress` | `{ v: 1, runs: { [ladderId]: { uid, results } } }` |
+| `pool-trainer:practice-log:unreadable-<ms>` | the original text of a damaged log |
+
+- An `Entry` has a `uid`, a time `at`, an item `id` and a `kind`: `set` (`made`, `of`) or `ladder` (`score`, `shots`).
+  Logs merge by `uid`, so a backup restores without doubling anything.
+- Storage is read again before each write. Data with a higher `v` is never written. A damaged or partly damaged log is
+  copied aside before the first write, and if the copy fails nothing is written.
+- A save that fails is said on screen, stays in the list, and goes along with the next save that works.
+- A ladder's run is stored after every shot, and its `uid` becomes the entry's. The entry is saved before the run is
+  cleared; on load, a run already in the log is dropped and a finished one that is not gets saved.
+
+**Placement.** The practice card comes first in the lesson cards, and gives way to a running mirror
+walkthrough on a phone. On a 375x667 screen with the sheet open, the setup,
+the make criterion and the log buttons are visible together without scrolling. Card text is at least 15px, the next cue
+ball position at least 22px, and Made it / Missed at least 56px tall. The Practice plan page takes the center column
+like an article, with no dock on a phone and no section pager; trainer shortcuts do nothing there. In a practice card,
+Space presses the focused button instead of playing the shot.

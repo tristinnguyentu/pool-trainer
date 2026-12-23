@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { BASICS_ARTICLES, type BasicsArticle } from '../content/basics';
 import { SHOTS } from '../engine/shots';
 import type { ShotDef } from '../engine/types';
+import { LADDERS, type Ladder } from '../practice/ladders';
 import { DifficultyPips } from './DifficultyPips';
 
 interface SidebarProps {
@@ -9,6 +10,9 @@ interface SidebarProps {
   activeArticleId: string | null;
   onSelect: (shot: ShotDef) => void;
   onSelectArticle: (article: BasicsArticle) => void;
+  practiceActive: boolean;
+  onOpenPractice: () => void;
+  onSelectLadder: (ladder: Ladder) => void;
   /** Narrow layouts render the library as an off-canvas drawer. */
   drawer?: boolean;
   open?: boolean;
@@ -30,6 +34,9 @@ export function Sidebar({
   activeArticleId,
   onSelect,
   onSelectArticle,
+  practiceActive,
+  onOpenPractice,
+  onSelectLadder,
   drawer = false,
   open = false,
   onClose,
@@ -57,6 +64,38 @@ export function Sidebar({
         </div>
       )}
       <div className="sidebar-scroll">
+        <div className="sidebar-group">
+          <h2 className="sidebar-heading">Practice</h2>
+          <ul className="sidebar-list">
+            <li>
+              <button
+                type="button"
+                className={practiceActive ? 'shot-btn shot-btn-active' : 'shot-btn'}
+                onClick={onOpenPractice}
+                aria-current={practiceActive}
+              >
+                <span className="shot-btn-name">Practice plan</span>
+              </button>
+            </li>
+            {LADDERS.map((ladder) => {
+              const active = ladder.id === activeShotId;
+              return (
+                <li key={ladder.id}>
+                  <button
+                    type="button"
+                    className={active ? 'shot-btn shot-btn-active' : 'shot-btn'}
+                    onClick={() => onSelectLadder(ladder)}
+                    aria-current={active}
+                    title={ladder.name}
+                  >
+                    <span className="shot-btn-name">{ladder.name}</span>
+                    <DifficultyPips value={ladder.difficulty} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
         <div className="sidebar-group">
           <h2 className="sidebar-heading">The Basics</h2>
           <ul className="sidebar-list">
