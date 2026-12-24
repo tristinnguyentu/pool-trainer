@@ -1091,6 +1091,29 @@ button {
   gap: 0 10px;
 }
 
+.setup-picture {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.setup-picture text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-weight: 700;
+}
+
+.setup-numbers {
+  fill: #fff;
+  font-size: 4.6px;
+}
+
+.setup-ball {
+  fill: #161616;
+  font-size: 3.6px;
+}
+
 .practice-setup {
   list-style: none;
   margin: 0;
@@ -1611,6 +1634,11 @@ button {
   .speed-select {
     min-height: 44px;
     font-size: 16px;
+  }
+
+  /* small enough to show its numbers above the logging buttons */
+  .right-panel .setup-picture:not(.setup-picture-wide) {
+    max-width: 300px;
   }
 
   /* the logging buttons stay at the sheet's foot while the card scrolls */

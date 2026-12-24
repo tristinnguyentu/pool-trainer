@@ -1,25 +1,25 @@
 // What the practice card says: where the balls go and what counts as a make.
 
-import { BALL_R, TABLE } from '../engine/constants';
+import { BALL_R, DIAMOND_IN } from '../engine/constants';
 import type { Ball, BallPos, ShotDef } from '../engine/types';
 import { pocketName } from '../ui/pocketNames';
-import { DIAMOND_IN, getLadder } from './ladders';
+import { getLadder } from './ladders';
 
 const TOUCH_IN = 0.05;
 
-function fromRail(distance: number, rail: string, place: string): string {
-  if (distance - BALL_R <= TOUCH_IN) return `frozen to the ${rail} rail`;
-  return `${(distance / DIAMOND_IN).toFixed(1)} from ${place}`;
+const QUARTERS = ['', '¼', '½', '¾'];
+
+/** 2.75 reads "2¾". Setups sit on quarter diamonds. */
+export function inDiamonds(n: number): string {
+  const quarters = Math.round(n * 4);
+  const whole = Math.floor(quarters / 4);
+  return `${whole || quarters % 4 === 0 ? whole : ''}${QUARTERS[quarters % 4]}`;
 }
 
-/** Ball center in diamonds, from the nearest end and the nearest long rail. */
+/** Ball center in diamonds: across from the left end, up from the bottom rail. */
 export function ballSetup({ x, y }: BallPos): string {
-  const end = x <= TABLE.W / 2 ? 'left' : 'right';
-  const side = y <= TABLE.H / 2 ? 'bottom' : 'top';
-  return [
-    fromRail(Math.min(x, TABLE.W - x), end, `${end} end`),
-    fromRail(Math.min(y, TABLE.H - y), side, `${side} rail`),
-  ].join(', ');
+  const up = y - BALL_R <= TOUCH_IN ? 'touching the bottom rail' : `${inDiamonds(y / DIAMOND_IN)} up`;
+  return `${inDiamonds(x / DIAMOND_IN)} across, ${up}`;
 }
 
 /** True once a ball has been dragged off the lesson's setup. */
@@ -30,11 +30,11 @@ export function ballsMoved(balls: Ball[], shot: ShotDef): boolean {
   });
 }
 
-const FORWARD = ', and the cue ball rolls forward at least one diamond';
-const BACK = ', and the cue ball comes back at least half a diamond';
+const FORWARD = ', and the cue ball rolls forward at least one diamond (about a foot)';
+const BACK = ', and the cue ball comes back at least half a diamond (5 or 6 inches)';
 
 const EXTRA: Record<string, string> = {
-  'stop-shot': ', and the cue ball stops within half a diamond of the hit',
+  'stop-shot': ', and the cue ball stops within half a diamond (5 or 6 inches) of the hit',
   'follow-shot': FORWARD,
   'force-follow': FORWARD,
   'draw-shot': BACK,

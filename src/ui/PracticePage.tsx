@@ -3,6 +3,7 @@ import { SHOTS } from '../engine/shots';
 import { LADDERS } from '../practice/ladders';
 import type { Entry } from '../practice/log';
 import { todaysPlan } from '../practice/plan';
+import { inDiamonds } from '../practice/setup';
 import type { ScreenOn } from './hooks/useKeepScreenOn';
 import type { PracticeLog } from './hooks/usePracticeLog';
 import { InstallCard } from './InstallCard';
@@ -19,7 +20,7 @@ interface PracticePageProps {
 }
 
 function resultText(e: Entry): string {
-  return e.kind === 'set' ? `${e.made} of ${e.of}` : `${e.score}`;
+  return e.kind === 'set' ? `${e.made} of ${e.of}` : inDiamonds(e.score);
 }
 
 export function PracticePage({ log, onOpen, screen, footer }: PracticePageProps) {
@@ -75,7 +76,7 @@ export function PracticePage({ log, onOpen, screen, footer }: PracticePageProps)
           <p className="basics-p">Nothing logged yet. Open one of the three above and save your first set.</p>
         ) : (
           <>
-            <p className="practice-dim">Oldest on the left, newest on the right. A ladder shows its score in diamonds.</p>
+            <p className="practice-dim">Oldest on the left, newest on the right. A ladder’s score is how many diamonds from the end you finished.</p>
             <ul className="practice-history">
               {history.map((item) => (
                 <li key={item.id}>

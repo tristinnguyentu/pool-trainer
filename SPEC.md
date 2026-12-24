@@ -371,8 +371,15 @@ The player places the balls on a real table, shoots, records the result, and is 
 use is a phone in one hand beside the table.
 
 **Diamonds.** The table is 8 x 4 diamonds, so one diamond is 12.5" here and the same share of any 7, 8 or 9 ft table.
-Long rails have marks at 1 to 7 (4 is the side pocket), end rails at 1 to 3. Setup readouts give each ball's center in
-diamonds from its nearest end and nearest long rail. A ball touching a rail reads "frozen to the ... rail".
+Long rails have marks at 1 to 7 (4 is the side pocket), end rails at 1 to 3. Every lesson ball sits on a quarter diamond
+or touching the bottom rail, so its setup reads exactly: "2¾ across, 1½ up", counted from the left end and the bottom
+rail. Straight lessons stay within 1° of straight.
+
+**Setup picture** (`src/ui/SetupPicture.tsx`). Every lesson and ladder card draws its setup from above: the diamonds
+numbered, half marks between them, and a dashed line from each ball to the numbers it is counted by. It shows where the
+balls go even after a shot is played or a ball is dragged. Balls are drawn larger than life so their numbers can be read
+on a phone. A ladder's picture shows the bottom half of the table, numbers the long rail from the right end and draws
+the line its balls sit on.
 
 **Lesson sets.** Every shot in `SHOTS` has a card with its setup, what counts as a make, and a count out of 5, 10, 15 or
 20. A dragged ball makes it a different shot, so logging is blocked until Reset.

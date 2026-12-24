@@ -4,6 +4,7 @@ import { ballSetup, makeCriteria } from '../practice/setup';
 import { BallsMoved } from './BallsMoved';
 import type { PracticeLog } from './hooks/usePracticeLog';
 import { PracticeNotice } from './PracticeNotice';
+import { SetupPicture } from './SetupPicture';
 
 const SET_SIZES = [5, 10, 15, 20];
 
@@ -22,7 +23,7 @@ export function SetLogCard({ shot, log, moved, onReset }: SetLogCardProps) {
   return (
     <section className="card practice-card" aria-label="Practice on your table">
       <header className="practice-head">
-        <h2>Setup in diamonds</h2>
+        <h2>Set up the balls</h2>
         <div className="practice-last">
           <span role="status">{last && `Last: ${last.made} of ${last.of}`}</span>
           {/* after a reload the draft no longer knows what was saved */}
@@ -33,10 +34,11 @@ export function SetLogCard({ shot, log, moved, onReset }: SetLogCardProps) {
           )}
         </div>
       </header>
+      <SetupPicture balls={shot.balls} />
       <ul className="practice-setup">
         {shot.balls.map((ball) => (
           <li key={ball.id}>
-            <strong>{ball.id === 'cue' ? 'Cue' : ball.id}</strong> {ballSetup(ball)}
+            <strong>{ball.id === 'cue' ? 'Cue ball' : `${ball.id} ball`}:</strong> {ballSetup(ball)}
           </li>
         ))}
       </ul>
@@ -111,8 +113,12 @@ export function SetLogCard({ shot, log, moved, onReset }: SetLogCardProps) {
       )}
 
       <p className="practice-help">
-        Tap + each time you make it. Diamonds are the marks along the rails. Measure to the center of each ball, on a 7,
-        8 or 9 ft table. Scratching means the cue ball goes in a pocket. Frozen means touching the rail.
+        The numbers count diamonds, the marks along the rails of any 7, 8 or 9 ft table. Stand at a long side: that is the
+        bottom rail. Count across from the left corner, with the side pocket as 4, then count up from the bottom rail. The
+        center of the ball goes where its two lines meet.
+      </p>
+      <p className="practice-help">
+        Tap + each time you make it. Scratching means the cue ball goes in a pocket.
       </p>
     </section>
   );

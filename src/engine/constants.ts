@@ -3,6 +3,7 @@
 import type { PocketId, RailName, Vec2 } from './types';
 
 export const TABLE = { W: 100, H: 50 }; // playing surface in inches (9-ft table)
+export const DIAMOND_IN = TABLE.W / 8; // the marks along the rails are one diamond apart
 export const BALL_R = 1.125;
 
 export function clamp(v: number, lo: number, hi: number): number {
