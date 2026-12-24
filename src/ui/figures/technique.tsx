@@ -39,13 +39,18 @@ const SIDE = {
   v: at(1228, 351),
   ball: at(1478, 364),
   r: 26,
-  thumb: [at(1184, 350), at(1217, 333), at(1243, 335), at(1242, 348), at(1212, 354), at(1192, 365)],
+  /** The outline of the thumb's base, from the hand up to where the thumb clears the cue. */
+  thumbBase: 'M1164.5 356.5C1167 350.5 1171.5 346 1178 343.5',
+  /** The same edge drawn as a tapered line across the cue. */
+  thumbLine: 'M1164 357.6C1166.6 350.8 1171.3 346.5 1177.5 344C1172.4 347 1168.2 351.2 1164 357.6Z',
+  thumbRest: 'L1200 332L1217 330L1241 333L1242.3 338L1242 344L1240 347L1232 350.3L1226 352L1216 353L1206 357.2L1196 360L1190 372L1160 372Z',
 };
 
-/** The side-view player with the cue in both hands: it lies in the curled fingers and slides behind the bridge thumb. */
+/** The side-view player with the cue in both hands: it lies in the curled fingers and slides behind the whole bridge thumb, which joins the hand below the cue. */
 function SidePlayer({ src, box, y, swing, id, children }: { src: string; box: { x: number; y: number; w: number; h: number }; y: number; swing: number; id: string; children?: (place: (p: Vec2) => Vec2, u: number) => ReactNode }) {
   const u = 340 / box.w;
   const place = (p: Vec2) => at((p.x - box.x) * u, y + (p.y - box.y) * u);
+  const fit = `translate(${-box.x * u} ${y - box.y * u}) scale(${u})`;
   const elbow = place(SIDE.elbow);
   const grip = polar(elbow, -90 + swing, SIDE.forearm * u);
   const deg = heading(grip, place(SIDE.v));
@@ -54,8 +59,9 @@ function SidePlayer({ src, box, y, swing, id, children }: { src: string; box: { 
     <>
       <Pic src={src} y={y} ratio={box.w / box.h} />
       <Cue tip={polar(grip, deg, reach)} deg={deg} len={reach + 22} w={18 * u} />
-      <clipPath id={id}><polygon points={SIDE.thumb.map(place).map((p) => `${p.x},${p.y}`).join(' ')} /></clipPath>
+      <clipPath id={id}><path d={SIDE.thumbBase + SIDE.thumbRest} transform={fit} /></clipPath>
       <g clipPath={`url(#${id})`}><Pic src={src} y={y} ratio={box.w / box.h} /></g>
+      <path d={SIDE.thumbLine} transform={fit} fill="#8f5a40" />
       <Arm elbow={elbow} swing={swing} len={SIDE.forearm * u} />
       {children?.(place, u)}
     </>
