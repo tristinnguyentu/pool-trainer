@@ -1,4 +1,4 @@
-// Hero images for the Basics articles. All files live in the repo (no
+// Hero photos for the Basics articles that have one; diagrams live in ./figures. All files live in the repo (no
 // hotlinking) and come from Wikimedia Commons under licenses that allow
 // redistribution with attribution; the credit line for each image is
 // rendered under it and links back to the Commons file page.
@@ -6,11 +6,9 @@
 import stanceImg from '../assets/basics/stance.jpg';
 import bridgeImg from '../assets/basics/bridge.jpg';
 import strokeImg from '../assets/basics/stroke.jpg';
-import aimingImg from '../assets/basics/aiming.png';
 import spinImg from '../assets/basics/spin.jpg';
 import equipmentImg from '../assets/basics/equipment.jpg';
 import etiquetteImg from '../assets/basics/etiquette.jpg';
-import glossaryImg from '../assets/basics/glossary.png';
 import practiceImg from '../assets/basics/practice.jpg';
 
 export interface BasicsHero {
@@ -20,8 +18,6 @@ export interface BasicsHero {
   credit: string;
   /** Link to the source file page (license details live there). */
   href: string;
-  /** Diagrams on white need a light backing plate in the dark theme. */
-  light?: boolean;
 }
 
 export const BASICS_HEROES: Record<string, BasicsHero> = {
@@ -43,13 +39,6 @@ export const BASICS_HEROES: Record<string, BasicsHero> = {
     credit: 'Christian Werner · CC BY 3.0 · Wikimedia Commons',
     href: 'https://commons.wikimedia.org/wiki/File:MC2008_M11_029_-_Jeremy_Jones.JPG',
   },
-  'aiming-basics': {
-    src: aimingImg,
-    alt: "The half-ball hit: aiming the cue ball's center at the object ball's edge sends it off at about 30 degrees",
-    credit: 'Yoimjamie (English Wikipedia) · public domain · Wikimedia Commons',
-    href: 'https://commons.wikimedia.org/wiki/File:Billiards_half-ball_striking_diagram.png',
-    light: true,
-  },
   'spin-explained': {
     src: spinImg,
     alt: 'The cue tip meets the cue ball; chalk marks show where earlier tip strikes landed',
@@ -67,13 +56,6 @@ export const BASICS_HEROES: Record<string, BasicsHero> = {
     alt: 'A billiard room around 1810: the game has always come with house manners',
     credit: 'Artist unknown · public domain · Wikimedia Commons',
     href: 'https://commons.wikimedia.org/wiki/File:Studenten_Billard.JPG',
-  },
-  glossary: {
-    src: glossaryImg,
-    alt: "A pool table's named landmarks: the kitchen, head string, and the three spots",
-    credit: 'CC BY-SA 3.0 · Wikimedia Commons',
-    href: 'https://commons.wikimedia.org/wiki/File:American_pool_table-diagram.png',
-    light: true,
   },
   'practice-path': {
     src: practiceImg,
