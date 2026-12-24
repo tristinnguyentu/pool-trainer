@@ -27,7 +27,7 @@ function Arm({ elbow, swing, len }: { elbow: Vec2; swing: number; len: number })
   const k = len / 1182;
   return (
     <g transform={`translate(${elbow.x} ${elbow.y}) rotate(${-swing})`}>
-      <Pic src={arm} x={-198 * k} y={-208 * k} w={390 * k} ratio={390 / 1500} />
+      <Pic src={arm} x={-238 * k} y={-208 * k} w={470 * k} ratio={470 / 1500} />
     </g>
   );
 }
