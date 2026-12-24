@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Vec2 } from '../../engine/types';
 import arm from '../../assets/figures/arm.webp';
-import armShort from '../../assets/figures/arm-short.webp';
 import bridgeClosed from '../../assets/figures/bridge-closed.webp';
 import bridgeOpen from '../../assets/figures/bridge-open.webp';
 import bridgeTop from '../../assets/figures/bridge-top.webp';
@@ -35,8 +34,8 @@ function Arm({ elbow, swing, len }: { elbow: Vec2; swing: number; len: number })
 
 /** Points on the painted side-view player, in the picture's own pixels. */
 const SIDE = {
-  elbow: at(411, 153),
-  forearm: 184,
+  elbow: at(415, 75),
+  forearm: 262,
   v: at(1228, 351),
   ball: at(1478, 364),
   r: 26,
@@ -51,16 +50,13 @@ function SidePlayer({ src, box, y, swing, id, children }: { src: string; box: { 
   const grip = polar(elbow, -90 + swing, SIDE.forearm * u);
   const deg = heading(grip, place(SIDE.v));
   const reach = place(SIDE.ball).x - SIDE.r * u - 2.5 - elbow.x;
-  const k = (SIDE.forearm * u) / 767;
   return (
     <>
       <Pic src={src} y={y} ratio={box.w / box.h} />
       <Cue tip={polar(grip, deg, reach)} deg={deg} len={reach + 22} w={18 * u} />
       <clipPath id={id}><polygon points={SIDE.thumb.map(place).map((p) => `${p.x},${p.y}`).join(' ')} /></clipPath>
       <g clipPath={`url(#${id})`}><Pic src={src} y={y} ratio={box.w / box.h} /></g>
-      <g transform={`translate(${elbow.x} ${elbow.y}) rotate(${-swing})`}>
-        <Pic src={armShort} x={-198 * k} y={-143 * k} w={390 * k} ratio={390 / 1020} />
-      </g>
+      <Arm elbow={elbow} swing={swing} len={SIDE.forearm * u} />
       {children?.(place, u)}
     </>
   );
@@ -102,17 +98,17 @@ export function StanceFeet() {
 
 export function StanceSide() {
   return (
-    <Fig h={276} label="A player from the side: chin low over the cue, forearm hanging straight down, bridge hand on the cloth, cue nearly level, back leg straight and front leg slightly bent">
-      <SidePlayer id="stance-thumb" src={stance} box={{ x: 30, y: 80, w: 1506, h: 920 }} y={46} swing={0}>
+    <Fig h={292} label="A player from the side: chin low over the cue, forearm hanging straight down, bridge hand on the cloth, cue nearly level, back leg straight and front leg slightly bent">
+      <SidePlayer id="stance-thumb" src={stance} box={{ x: 30, y: 0, w: 1506, h: 1000 }} y={44} swing={0}>
         {(place, u) => <B p={place(SIDE.ball)} r={SIDE.r * u} />}
       </SidePlayer>
-      <L pts={[at(86, 60), at(86, 100)]} dash="5 4" color={INK.object} width={2.4} />
-      <Note x={80} y={14} from={at(80, 34)} to={at(82, 50)}>{['Forearm hangs', 'straight down']}</Note>
-      <Note x={232} y={34} from={at(248, 40)} to={at(195, 101)}>Chin low, over the cue</Note>
-      <Note x={336} y={74} anchor="end" from={at(296, 80)} to={at(289, 114)}>Hand on the cloth</Note>
-      <T x={164} y={134}>Cue nearly level</T>
-      <T x={4} y={270} anchor="start">Back leg straight</T>
-      <T x={118} y={270} anchor="start">Front leg slightly bent</T>
+      <L pts={[at(87, 62), at(87, 114)]} dash="5 4" color={INK.object} width={2.4} />
+      <Note x={4} y={20} anchor="start" from={at(58, 40)} to={at(80, 88)}>{['Forearm hangs', 'straight down']}</Note>
+      <Note x={262} y={34} from={at(262, 40)} to={at(190, 119)}>Chin low, over the cue</Note>
+      <Note x={336} y={90} anchor="end" from={at(296, 96)} to={at(289, 130)}>Hand on the cloth</Note>
+      <T x={164} y={150}>Cue nearly level</T>
+      <T x={4} y={286} anchor="start">Back leg straight</T>
+      <T x={118} y={286} anchor="start">Front leg slightly bent</T>
     </Fig>
   );
 }
@@ -287,10 +283,10 @@ export function BridgeLength() {
 
 /** Where a stroke is at each moment: the forearm's angle from straight down, forward positive, and how long it takes to get there. */
 const MOMENTS: { name: string; swing: number; ms: number; words: string }[] = [
-  { name: 'Set', swing: -4, ms: 400, words: 'Tip close to the ball. Check your aim.' },
-  { name: 'Back', swing: -27, ms: 1100, words: 'Slow and smooth.' },
+  { name: 'Set', swing: -3, ms: 400, words: 'Tip close to the ball. Check your aim.' },
+  { name: 'Back', swing: -22, ms: 1100, words: 'Slow and smooth.' },
   { name: 'Through', swing: 0, ms: 380, words: 'Pick up speed into the ball.' },
-  { name: 'Finish', swing: 20, ms: 260, words: 'Let the cue run on, then hold still.' },
+  { name: 'Finish', swing: 13, ms: 260, words: 'Let the cue run on, then hold still.' },
 ];
 
 /** Moves a number to `to` over `ms`, or at once for people who ask for less motion. */
@@ -325,7 +321,7 @@ export function StrokeSteps() {
   return (
     <div className="fig-try">
       <Fig h={172} label={`${moment.name}: ${moment.words}`}>
-        <SidePlayer id="stroke-thumb" src={player} box={{ x: 150, y: 80, w: 1386, h: 480 }} y={22} swing={swing}>
+        <SidePlayer id="stroke-thumb" src={player} box={{ x: 150, y: 0, w: 1386, h: 560 }} y={2.4} swing={swing}>
           {(place, u) => {
             const ball = place(SIDE.ball);
             const elbow = place(SIDE.elbow);
