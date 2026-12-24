@@ -454,15 +454,21 @@ export function ThirtyRule() {
           const G = p(g.ghost!);
           const deg = (g.aimAngle * 180) / Math.PI;
           const k = 0.156;
+          const after = afterHit(g, 27).map(p);
+          const [near, end] = after.slice(-2);
+          const turned = heading(near, end);
+          // The ball swings wide before it settles, so its last line meets the cue ball's line a little before the ghost ball.
+          const back = Math.hypot(end.x - G.x, end.y - G.y) * Math.sin(((turned - heading(G, end)) * Math.PI) / 180) / Math.sin(((turned - deg) * Math.PI) / 180);
+          const V = polar(G, deg, back);
           return (
             <>
-              <g transform={`translate(${G.x} ${G.y}) rotate(${90 - deg - 14})`}>
+              <g transform={`translate(${V.x} ${V.y}) rotate(${90 - deg - 14})`}>
                 <Pic src={handV} x={-275 * k} y={-806 * k} w={580 * k} ratio={580 / 1229} opacity={0.9} />
               </g>
               <L pts={[p(at(lesson.balls[0].x, lesson.balls[0].y)), G]} color={INK.cue} />
               <L pts={[G, polar(G, deg, 190)]} dash="6 4" />
               <L pts={trim(g.paths['12'], 22).map(p)} color={INK.object} arrow width={1.8} />
-              <L pts={afterHit(g, 27).map(p)} color={INK.good} arrow width={3} />
+              <L pts={after} color={INK.good} arrow width={3} />
               <Arc p={G} r={124} from={deg} to={deg + 32} />
               <B p={p(at(ob.x, ob.y))} r={r} id="12" />
               <B p={G} r={r} />
