@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react';
 import type { BasicsArticle, BasicsBlock } from '../content/basics';
 import { BASICS_HEROES } from './basicsMedia';
+import { FIGURES } from './figures';
 
 interface BasicsArticleViewProps {
   article: BasicsArticle;
   /** Phone layout has no side panel, so related lessons ride along at the end of the article. */
   footer?: ReactNode;
+}
+
+function Figure({ id }: { id: string }) {
+  const Picture = FIGURES[id];
+  return Picture ? <Picture /> : null;
 }
 
 function renderBlock(block: BasicsBlock, i: number) {
@@ -30,11 +36,19 @@ function renderBlock(block: BasicsBlock, i: number) {
           ))}
         </ul>
       );
+    case 'figure':
+      return (
+        <figure className="basics-figure" key={i}>
+          <Figure id={block.id} />
+          <figcaption>{block.caption}</figcaption>
+        </figure>
+      );
     case 'term':
       return (
         <div className="basics-term" key={i}>
           <span className="basics-term-word">{block.term}</span>
           <span className="basics-term-def">{block.def}</span>
+          {block.figure && <Figure id={block.figure} />}
         </div>
       );
     default:
@@ -53,7 +67,7 @@ export function BasicsArticleView({ article, footer }: BasicsArticleViewProps) {
           <p className="basics-lede">{article.blurb}</p>
         </header>
         {hero && (
-          <figure className={hero.light ? 'basics-hero basics-hero-light' : 'basics-hero'}>
+          <figure className="basics-hero">
             <img src={hero.src} alt={hero.alt} loading="lazy" />
             <figcaption>
               {hero.alt}

@@ -1,11 +1,13 @@
 // Basics library: plain instructional content for the "Learn the basics" section.
-// Plain data only, no JSX. Imports nothing (self-contained, like shots.ts).
+// Plain data only, no JSX. Imports nothing (self-contained, like shots.ts). A figure is named by its id in
+// src/ui/figures/index.ts.
 
 export type BasicsBlock =
   | { kind: 'p'; text: string }
   | { kind: 'h'; text: string }
   | { kind: 'list'; items: string[] }
-  | { kind: 'term'; term: string; def: string };
+  | { kind: 'figure'; id: string; caption: string }
+  | { kind: 'term'; term: string; def: string; figure?: string };
 
 export interface BasicsArticle {
   id: string;
@@ -30,6 +32,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'leaves room for the cue to swing, and it is comfortable. No single foot position is right ' +
           'for everyone.',
       },
+      {
+        kind: 'figure',
+        id: 'stance-side',
+        caption: 'A common stance, from the side.',
+      },
       { kind: 'h', text: 'Getting down on the shot' },
       {
         kind: 'list',
@@ -42,6 +49,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
             'your feet and start again.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'stance-feet',
+        caption: 'One common foot position, for a right-handed player. Left-handed is the mirror image.',
+      },
       { kind: 'h', text: 'Find your vision center' },
       {
         kind: 'p',
@@ -49,6 +61,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Your vision center is the head position from which a straight line looks straight. It may ' +
           'be under one eye or somewhere between the two, and it is not always under the dominant ' +
           'eye. You find it by testing.',
+      },
+      {
+        kind: 'figure',
+        id: 'vision-center',
+        caption: 'Try each head position and keep the one where straight shots look straight.',
       },
       {
         kind: 'list',
@@ -68,6 +85,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
             'time.',
           'Look at the object ball before the final swing and keep your eyes there.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'eye-order',
+        caption: 'The yellow ring is where your eyes go.',
       },
       { kind: 'h', text: 'Staying down' },
       {
@@ -107,6 +129,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'then moves straight along the cue’s line as it hits. If you hold it too far forward, the ' +
           'tip is moving down at the hit; too far back, and it is moving up.',
       },
+      {
+        kind: 'figure',
+        id: 'grip-angle',
+        caption: 'Your arm from the side, at the moment of the hit.',
+      },
       { kind: 'h', text: 'Open and closed bridge' },
       {
         kind: 'list',
@@ -116,6 +143,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Closed bridge: a finger loops over the cue. It is useful for some low hits along a ' +
             'rail, where an open bridge does not work well.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'bridge-types',
+        caption: 'The cue is the round end in the middle.',
       },
       {
         kind: 'p',
@@ -129,6 +161,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Put your bridge hand on top of the rail and let the cue slide along it. Keep the cue as ' +
           'level as the rail allows. You may not be able to reach the lower part of the cue ball, so ' +
           'choose a shot that does not need it.',
+      },
+      {
+        kind: 'figure',
+        id: 'rail-bridge',
+        caption: 'Near a rail you can only reach the upper part of the cue ball.',
       },
       { kind: 'h', text: 'Bridge length' },
       {
@@ -144,6 +181,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Longer: more room for a smooth, fast swing, but the tip is harder to place. Good for ' +
             'power shots.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'bridge-length',
+        caption: 'Seen from above. The red mark is how far the tip lands from center.',
       },
     ],
   },
@@ -178,6 +220,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Finish: let the cue run on through, then hold still.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'stroke-steps',
+        caption: 'The yellow elbow stays in one place. Only the forearm swings.',
+      },
       { kind: 'h', text: 'Do you need a pause?' },
       {
         kind: 'p',
@@ -193,6 +240,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'before the follow-through happens, so the follow-through cannot add spin or power. It is ' +
           'still worth watching, because a smooth, straight finish usually means a smooth, straight ' +
           'hit.',
+      },
+      {
+        kind: 'figure',
+        id: 'contact-time',
+        caption: 'The dashed circle is where the cue ball was.',
       },
       { kind: 'h', text: 'Common faults' },
       {
@@ -210,6 +262,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
         text:
           'To test your stroke, shoot straight stop shots. If the cue ball drifts sideways after the ' +
           'hit, either your aim or your tip position was off to one side.',
+      },
+      {
+        kind: 'figure',
+        id: 'stop-drift',
+        caption: 'Straight stop shots from above. The way the cue ball drifts tells you which side of the object ball you hit.',
       },
     ],
     relatedShotIds: ['stop-shot', 'stun-run-through'],
@@ -239,6 +296,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
         ],
       },
       {
+        kind: 'figure',
+        id: 'ghost-steps',
+        caption: '1: line from the pocket. 2: ghost ball on that line. 3: cue ball to the ghost ball.',
+      },
+      {
         kind: 'p',
         text:
           'At the table, point the tip of your cue at the cloth on that line, half a ball (just over ' +
@@ -252,6 +314,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'The two balls touch at one point, and the object ball leaves along the line through both ' +
           'centers. On a cut, do not aim the center of the cue ball at the contact point. That hits ' +
           'the ball too full.',
+      },
+      {
+        kind: 'figure',
+        id: 'contact-point',
+        caption: 'The red dot is the contact point. The dashed circle is where the cue ball really ends up.',
       },
       { kind: 'h', text: 'How much of the ball to hit' },
       {
@@ -271,10 +338,20 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
         ],
       },
       {
+        kind: 'figure',
+        id: 'fullness-strip',
+        caption: 'What you see looking down the aim line, for a cut to the left.',
+      },
+      {
         kind: 'p',
         text:
           'Start with the half-ball hit, since the edge is easy to see. Then judge other cuts as ' +
           'thinner or fuller than that.',
+      },
+      {
+        kind: 'figure',
+        id: 'cut-explorer',
+        caption: 'Drag the slider, or tap a hit, to see how much of the ball to cover.',
       },
       { kind: 'h', text: 'Why a good aim can still miss' },
       {
@@ -283,6 +360,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'The balls rub as they touch, and that drags the object ball slightly toward the cue ' +
           'ball’s line. This is called throw. It makes a cut come out a little full, so aim slightly ' +
           'thinner, most of all on slow cuts near half ball. The spin article says more.',
+      },
+      {
+        kind: 'figure',
+        id: 'throw-picture',
+        caption: 'Throw pulls the object ball toward the way the cue ball was going.',
       },
       {
         kind: 'p',
@@ -311,6 +393,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Stay within half the distance from the center to the edge, in any direction. Past that, ' +
           'the tip is likely to slip off, which is a miscue.',
       },
+      {
+        kind: 'figure',
+        id: 'tip-map',
+        caption: 'The cue ball as you see it from behind. Keep the tip inside the dashed ring.',
+      },
       { kind: 'h', text: 'The cloth changes spin' },
       {
         kind: 'p',
@@ -326,11 +413,21 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'spin you gave it.',
       },
       {
+        kind: 'figure',
+        id: 'spin-fades',
+        caption: 'The arrow shows which way the ball is turning as it moves right, along 6 feet of cloth.',
+      },
+      {
         kind: 'list',
         items: [
           'Close or firm: the cue ball arrives with most of its spin.',
           'Far or soft: the cue ball has time to roll, wherever you hit it.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'spin-explorer',
+        caption: 'Pick a speed and a tip height. The yellow line is where backspin runs out.',
       },
       { kind: 'h', text: 'Follow, draw and stop' },
       {
@@ -341,6 +438,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Stop: it is sliding with no roll at contact. On a straight shot it stops. On a cut this ' +
             'is called stun, and the cue ball leaves almost square to the object ball’s path.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'stop-follow-draw',
+        caption: 'Straight shots hit above center, below center and very low. Dashed circles show the start and the hit.',
       },
       {
         kind: 'p',
@@ -357,6 +459,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'usually brings it off straighter and slower.',
       },
       {
+        kind: 'figure',
+        id: 'rail-english',
+        caption: 'The same shot into a rail with three kinds of english.',
+      },
+      {
         kind: 'p',
         text:
           'With a level cue, english does not bend the cue ball’s path after it leaves the object ' +
@@ -370,6 +477,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Swerve: if the cue is tilted, the path then curves back toward the side you hit. Slow ' +
             'shots curve sooner.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'squirt-swerve',
+        caption: 'Right english: squirt sends the ball left at first, and swerve brings it back.',
       },
       { kind: 'h', text: 'Throw' },
       {
@@ -390,6 +502,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Inside english, on the same side as the cut: adds to throw on slight cuts. It never ' +
             'cancels it.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'throw-english',
+        caption: 'The dashed line is where the object ball should go.',
       },
       {
         kind: 'p',
@@ -438,6 +555,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
         ],
       },
       {
+        kind: 'figure',
+        id: 'three-paths',
+        caption: 'The same cut played three ways.',
+      },
+      {
         kind: 'p',
         text:
           'A longer or softer shot gives the cloth more time. To keep the cue ball sliding, hit ' +
@@ -460,6 +582,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
             'tangent line.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'ninety-rule',
+        caption: '1: ghost ball. 2: the object ball’s path. 3: a right angle from it.',
+      },
       { kind: 'h', text: 'The 30° rule: rolling' },
       {
         kind: 'p',
@@ -476,6 +603,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'ball less.',
       },
       {
+        kind: 'figure',
+        id: 'turn-chart',
+        caption: 'The turn stays near 30° for most hits. Very full and very thin hits turn less.',
+      },
+      {
         kind: 'list',
         items: [
           'Make a relaxed V with your first two fingers, like a peace sign. For most people that ' +
@@ -485,6 +617,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Turn your hand so the other finger is on the side the cue ball will go. That finger ' +
             'shows its path.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'thirty-rule',
+        caption: 'One finger on the cue ball’s line. The other shows where a rolling cue ball goes.',
       },
       { kind: 'h', text: 'In between' },
       {
@@ -500,6 +637,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'The cue ball always sets off along the tangent line, then bends as its spin takes hold. ' +
           'On a firm shot it runs farther along the tangent line before it bends. The final ' +
           'direction can be the same, but the whole path is shifted over.',
+      },
+      {
+        kind: 'figure',
+        id: 'speed-shift',
+        caption: 'A rolling cue ball at three speeds. All three end up going nearly the same way.',
       },
       {
         kind: 'p',
@@ -519,6 +661,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Watch where the cue ball goes. If it was forward of your line, it had more roll than ' +
             'you thought.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'scratch-check',
+        caption: 'The same cut twice. Rolling, the cue ball scratches in the corner. Sliding, it stays on the table.',
       },
       {
         kind: 'p',
@@ -559,6 +706,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
             'and gives slightly less speed. A hard tip lasts longer.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'tip-shapes',
+        caption: 'Three tips from the side. Hold a dime against yours to compare.',
+      },
       { kind: 'h', text: 'Chalk' },
       {
         kind: 'p',
@@ -577,6 +729,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
         ],
       },
       {
+        kind: 'figure',
+        id: 'chalk-cover',
+        caption: 'Look straight at the end of the tip.',
+      },
+      {
         kind: 'p',
         text:
           'If you still miscue, you are probably hitting too far from center.',
@@ -591,6 +748,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
             'can help.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'cue-check',
+        caption: 'Roll the cue on the table and watch it from the side.',
+      },
       { kind: 'h', text: 'Reading the table' },
       {
         kind: 'p',
@@ -599,12 +761,22 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'table is 92 by 46. Many bar tables are 7 feet.',
       },
       {
+        kind: 'figure',
+        id: 'table-sizes',
+        caption: 'On a smaller table, every shot is shorter.',
+      },
+      {
         kind: 'list',
         items: [
           'Slick cloth, often new: the cue ball slides farther before it rolls, so draw is easier.',
           'Cushions: they differ from table to table. Shoot a few banks to see how yours come off.',
           'Speed: roll a ball up the table and back before you play, and see how far it goes.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'cloth-speed',
+        caption: 'The same center hit on two cloths.',
       },
     ],
   },
@@ -641,6 +813,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Ball off the table: knocking the cue ball or an object ball off the table.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'fouls',
+        caption: 'Four fouls to watch for.',
+      },
       { kind: 'h', text: 'Where the two sets differ' },
       {
         kind: 'list',
@@ -653,6 +830,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
             'first.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'frozen-rail',
+        caption: 'The same shot, judged by the two sets of rules.',
+      },
       { kind: 'h', text: '8-ball' },
       {
         kind: 'p',
@@ -660,6 +842,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'One player has the solids (1 to 7) and the other the stripes (9 to 15). Pot your whole ' +
           'group, then the 8. The table is open after the break, which means groups are not decided ' +
           'until someone legally pots a ball.',
+      },
+      {
+        kind: 'figure',
+        id: 'groups',
+        caption: 'A solid is one color all over. A stripe has a colored band on white.',
       },
       {
         kind: 'list',
@@ -688,6 +875,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'ball anywhere, without having to hit a ball or a rail. The opponent then chooses who ' +
           'shoots next. Both sets have this rule.',
       },
+      {
+        kind: 'figure',
+        id: 'push-out',
+        caption: 'How a push out goes.',
+      },
       { kind: 'h', text: 'Racking' },
       {
         kind: 'p',
@@ -704,6 +896,16 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
             'foot spot. CSI puts the 1 there.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'rack-eight',
+        caption: 'An 8-ball rack.',
+      },
+      {
+        kind: 'figure',
+        id: 'rack-nine',
+        caption: 'A 9-ball rack under each set of rules.',
+      },
       { kind: 'h', text: 'Table manners' },
       {
         kind: 'list',
@@ -715,6 +917,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Keep drinks and chalk dust off the cloth, and do not sit on the rails.',
         ],
       },
+      {
+        kind: 'figure',
+        id: 'where-to-stand',
+        caption: 'The red area is what the shooter sees while aiming.',
+      },
     ],
   },
 
@@ -724,36 +931,41 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
     title: 'Glossary',
     blurb: 'Thirty terms you will hear at a pool table, in plain words.',
     body: [
+      {
+        kind: 'figure',
+        id: 'table-map',
+        caption: 'The parts of a table. In the small pictures below, blue is the cue ball’s path and yellow is the object ball’s.',
+      },
       { kind: 'term', term: 'Cue ball', def: 'The white ball, the one you hit with the cue.' },
       { kind: 'term', term: 'Object ball', def: 'Any ball other than the cue ball. Often it means the one you are trying to pot.' },
       { kind: 'term', term: 'Pocket', def: 'One of the six openings the balls drop into. There are four corner pockets and two side pockets.' },
       { kind: 'term', term: 'Rail / cushion', def: 'The raised edge around the table. The cushion is the rubber part the balls bounce off, and its front edge is called the nose.' },
       { kind: 'term', term: 'Diamond', def: 'One of the marks along the rails, also called a sight. They sit a few inches behind the nose of the cushion, so aiming at a diamond is not the same as aiming at the nose in front of it.' },
       { kind: 'term', term: 'Kitchen', def: 'The quarter of the table at the end you break from. The line that marks it off is the head string.' },
-      { kind: 'term', term: 'Break', def: 'The first shot of a game, which scatters the racked balls.' },
-      { kind: 'term', term: 'Rack', def: 'The frame used to set up the balls, the group of balls it makes, or one game.' },
-      { kind: 'term', term: 'Cut shot', def: 'A shot where the cue ball hits the object ball off center, so the two leave in different directions.' },
-      { kind: 'term', term: 'Bank', def: 'A shot where the object ball hits a rail on its way to the pocket.' },
-      { kind: 'term', term: 'Kick', def: 'A shot where the cue ball hits a rail before it hits an object ball.' },
-      { kind: 'term', term: 'Long / short', def: 'How a ball comes off a rail. Long means wider than the mirror angle, and short means straighter back.' },
-      { kind: 'term', term: 'Carom', def: 'A shot where a ball glances off one ball and goes on to hit another ball or a pocket.' },
-      { kind: 'term', term: 'Combination', def: 'A shot where the cue ball sends one object ball into another to pot it.' },
-      { kind: 'term', term: 'English', def: 'Sidespin, from hitting the cue ball left or right of center. It mainly changes how the ball comes off a rail.' },
-      { kind: 'term', term: 'Running english', def: 'Sidespin that turns the ball the way it would roll along the rail. The ball comes off wider and keeps more speed. The opposite is reverse english.' },
-      { kind: 'term', term: 'Follow', def: 'A shot where the cue ball is rolling or has topspin when it hits, so it goes on forward.' },
-      { kind: 'term', term: 'Draw', def: 'A shot where the cue ball still has backspin when it hits, so it comes back.' },
-      { kind: 'term', term: 'Natural roll', def: 'Rolling with no sliding. A cue ball reaches this on its own if it travels far enough.' },
-      { kind: 'term', term: 'Stun', def: 'A hit where the cue ball is sliding, with no forward or backward roll, at contact. On a straight shot it stops. On a cut it leaves near the tangent line.' },
-      { kind: 'term', term: 'Tangent line', def: 'The line at 90° to the object ball’s path, starting from the ghost ball. A sliding cue ball leaves close to it.' },
-      { kind: 'term', term: '30° rule', def: 'A rolling cue ball leaves at about 30° from the line it came in on, for hits from quarter ball to three-quarter ball.' },
-      { kind: 'term', term: 'Ghost ball', def: 'The spot the cue ball must fill at contact to send the object ball where you want.' },
-      { kind: 'term', term: 'Throw', def: 'A small change in the object ball’s direction, caused by friction between the balls. On a plain cut it makes the shot come out fuller.' },
-      { kind: 'term', term: 'Squirt / deflection', def: 'The cue ball starting off slightly to the side opposite your english.' },
-      { kind: 'term', term: 'Position play / shape', def: 'Choosing where the cue ball stops so the next shot is easy.' },
-      { kind: 'term', term: 'Safety', def: 'A shot meant to leave your opponent a hard shot, not to pot a ball.' },
-      { kind: 'term', term: 'Scratch', def: 'Putting the cue ball in a pocket, which is a foul.' },
+      { kind: 'term', term: 'Break', def: 'The first shot of a game, which scatters the racked balls.', figure: 'term-break' },
+      { kind: 'term', term: 'Rack', def: 'The frame used to set up the balls, the group of balls it makes, or one game.', figure: 'term-rack' },
+      { kind: 'term', term: 'Cut shot', def: 'A shot where the cue ball hits the object ball off center, so the two leave in different directions.', figure: 'term-cut' },
+      { kind: 'term', term: 'Bank', def: 'A shot where the object ball hits a rail on its way to the pocket.', figure: 'term-bank' },
+      { kind: 'term', term: 'Kick', def: 'A shot where the cue ball hits a rail before it hits an object ball.', figure: 'term-kick' },
+      { kind: 'term', term: 'Long / short', def: 'How a ball comes off a rail. Long means wider than the mirror angle, and short means straighter back.', figure: 'term-long-short' },
+      { kind: 'term', term: 'Carom', def: 'A shot where a ball glances off one ball and goes on to hit another ball or a pocket.', figure: 'term-carom' },
+      { kind: 'term', term: 'Combination', def: 'A shot where the cue ball sends one object ball into another to pot it.', figure: 'term-combination' },
+      { kind: 'term', term: 'English', def: 'Sidespin, from hitting the cue ball left or right of center. It mainly changes how the ball comes off a rail.', figure: 'term-english' },
+      { kind: 'term', term: 'Running english', def: 'Sidespin that turns the ball the way it would roll along the rail. The ball comes off wider and keeps more speed. The opposite is reverse english.', figure: 'term-running' },
+      { kind: 'term', term: 'Follow', def: 'A shot where the cue ball is rolling or has topspin when it hits, so it goes on forward.', figure: 'term-follow' },
+      { kind: 'term', term: 'Draw', def: 'A shot where the cue ball still has backspin when it hits, so it comes back.', figure: 'term-draw' },
+      { kind: 'term', term: 'Natural roll', def: 'Rolling with no sliding. A cue ball reaches this on its own if it travels far enough.', figure: 'term-roll' },
+      { kind: 'term', term: 'Stun', def: 'A hit where the cue ball is sliding, with no forward or backward roll, at contact. On a straight shot it stops. On a cut it leaves near the tangent line.', figure: 'term-stun' },
+      { kind: 'term', term: 'Tangent line', def: 'The line at 90° to the object ball’s path, starting from the ghost ball. A sliding cue ball leaves close to it.', figure: 'term-tangent' },
+      { kind: 'term', term: '30° rule', def: 'A rolling cue ball leaves at about 30° from the line it came in on, for hits from quarter ball to three-quarter ball.', figure: 'term-thirty' },
+      { kind: 'term', term: 'Ghost ball', def: 'The spot the cue ball must fill at contact to send the object ball where you want.', figure: 'term-ghost' },
+      { kind: 'term', term: 'Throw', def: 'A small change in the object ball’s direction, caused by friction between the balls. On a plain cut it makes the shot come out fuller.', figure: 'term-throw' },
+      { kind: 'term', term: 'Squirt / deflection', def: 'The cue ball starting off slightly to the side opposite your english.', figure: 'term-squirt' },
+      { kind: 'term', term: 'Position play / shape', def: 'Choosing where the cue ball stops so the next shot is easy.', figure: 'term-shape' },
+      { kind: 'term', term: 'Safety', def: 'A shot meant to leave your opponent a hard shot, not to pot a ball.', figure: 'term-safety' },
+      { kind: 'term', term: 'Scratch', def: 'Putting the cue ball in a pocket, which is a foul.', figure: 'term-scratch' },
       { kind: 'term', term: 'Run out', def: 'Potting all the balls you need without missing a turn.' },
-      { kind: 'term', term: 'Miscue', def: 'A bad hit where the tip slips off the cue ball. The usual causes are hitting too far from center and poor chalking.' },
+      { kind: 'term', term: 'Miscue', def: 'A bad hit where the tip slips off the cue ball. The usual causes are hitting too far from center and poor chalking.', figure: 'term-miscue' },
     ],
   },
 
@@ -769,6 +981,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Work through these stages roughly in order. Move on when you can do a stage most of the ' +
           'time, and come back to earlier ones to warm up.',
       },
+      {
+        kind: 'figure',
+        id: 'roadmap',
+        caption: 'The eight stages in order.',
+      },
       { kind: 'h', text: '1. A straight stroke' },
       {
         kind: 'p',
@@ -776,6 +993,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Put the cue ball in the middle of the kitchen, the end you break from. Shoot it straight ' +
           'up the table so it comes back to your tip. If it comes back to one side, you either aimed ' +
           'off line or hit it left or right of center.',
+      },
+      {
+        kind: 'figure',
+        id: 'stage-stroke',
+        caption: 'If you hit it straight, it comes back along the same line.',
       },
       { kind: 'h', text: '2. Stop shots' },
       {
@@ -785,12 +1007,22 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'firmer to keep it sliding. Use the Stop Shot lesson, then the Stop ladder in the Practice ' +
           'section to find the longest distance you can do it from.',
       },
+      {
+        kind: 'figure',
+        id: 'stage-stop',
+        caption: 'The Stop Shot lesson.',
+      },
       { kind: 'h', text: '3. Cuts' },
       {
         kind: 'p',
         text:
           'Use the Cut Shots lessons in order: 15°, 30°, 45°, 60°. Say how much of the ball you plan ' +
           'to hit before each shot, then see whether you were right.',
+      },
+      {
+        kind: 'figure',
+        id: 'stage-cuts',
+        caption: 'The four Cut Shots lessons.',
       },
       { kind: 'h', text: '4. Follow and draw' },
       {
@@ -800,12 +1032,22 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Shot, Draw Shot and Draw for Position lessons. The Follow ladder and Draw ladder in the ' +
           'Practice section show how far away you can keep control.',
       },
+      {
+        kind: 'figure',
+        id: 'stage-follow-draw',
+        caption: 'Three targets for the cue ball on one straight shot.',
+      },
       { kind: 'h', text: '5. Where the cue ball goes' },
       {
         kind: 'p',
         text:
           'Read “Where the cue ball goes” and learn the 90° and 30° rules. Then play Stun and the ' +
           'Tangent Line and The 30° Rule from the same setup. From here on, call the cue ball’s path before every shot.',
+      },
+      {
+        kind: 'figure',
+        id: 'stage-paths',
+        caption: 'Both lessons use this setup.',
       },
       { kind: 'h', text: '6. English' },
       {
@@ -815,12 +1057,22 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'watch what it does at the rail and to your aim. Use the two english lessons in Spin & ' +
           'English.',
       },
+      {
+        kind: 'figure',
+        id: 'stage-english',
+        caption: 'The two english lessons.',
+      },
       { kind: 'h', text: '7. Banks and kicks' },
       {
         kind: 'p',
         text:
           'Start each one from the mirror line, then learn how your table differs from it. Keep the ' +
           'speed the same while you learn. Use the Bank Shots and Kick Shots lessons.',
+      },
+      {
+        kind: 'figure',
+        id: 'stage-banks',
+        caption: 'Bank: the object ball hits a rail first. Kick: the cue ball does.',
       },
       { kind: 'h', text: '8. Playing a table' },
       {
@@ -829,6 +1081,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Throw out three balls and take ball in hand. Plan the order and where the cue ball should ' +
           'stop each time, then try to run them. Add a ball when you can do it often. The Advanced ' +
           'lessons add combinations, caroms and balls frozen to a rail.',
+      },
+      {
+        kind: 'figure',
+        id: 'stage-table',
+        caption: 'An example plan for three balls.',
       },
     ],
     relatedShotIds: ['stop-shot', 'cut-15', 'draw-position', 'stun-run-through', 'outside-english-cut', 'bank-cross-side', 'kick-one-rail', 'combo-basic'],

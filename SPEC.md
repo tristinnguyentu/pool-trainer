@@ -343,6 +343,13 @@ survive a 320px-wide screen and a fingertip. Breakpoints live in
   sheet); closing it hands the split back unless the user picked a view meanwhile. The mirror
   walkthrough opens on Lesson (where the bar renames that half **Walkthrough**), so a walkthrough
   stays a shot you can also re-aim and replay — the controls are one tap away, not lost.
+- **Article diagrams**: every Basics article explains its ideas with drawings beside the text. In
+  `src/content/basics.ts` a `figure` block, or a glossary term's `figure`, names a drawing by id, and
+  `src/ui/figures/index.ts` maps the id to an inline SVG component. Blue is the cue ball's path and
+  yellow the object ball's. The follow, draw, stop, tangent-line, 30°, speed, scratch, rebound and
+  english-throw diagrams take their paths or angles from the engine; the rest are drawn by hand or
+  from a formula, and an angle too small to see is enlarged and labelled as such. The cut and
+  cloth diagrams are interactive. Labels show at 11px or more on a 375px phone.
 - **Section pager**: `src/ui/SectionPager.tsx` in the header steps through the pages of the section
   on screen — the articles under The Basics, or the shots sharing the current shot's category —
   without opening the library. Paging stays inside the section; the counter and the disabled arrows
