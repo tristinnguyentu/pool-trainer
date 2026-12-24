@@ -4,7 +4,8 @@ import { BALL_R, pocketAimPoint } from '../../engine/constants';
 import { advanceCloth, resolveCushion, type MovingBall } from '../../engine/physics';
 import { getShot } from '../../engine/shots';
 import type { Vec2 } from '../../engine/types';
-import { Arc, at, B, ballSize, Cue, Felt, Fig, Ghost, heading, INK, L, polar, Square, Step, T, Table, Tick, type Win } from './kit';
+import handV from '../../assets/figures/hand-v.webp';
+import { Arc, at, B, ballSize, Cue, Felt, Fig, Ghost, heading, INK, L, Pic, polar, Square, Step, T, Table, Tick, type Win } from './kit';
 import { afterHit, play, trim } from './paths';
 
 export function TipMap() {
@@ -452,11 +453,12 @@ export function ThirtyRule() {
           const r = ballSize(inch);
           const G = p(g.ghost!);
           const deg = (g.aimAngle * 180) / Math.PI;
-          const finger = (d: number) => <L pts={[polar(G, d, 4), polar(G, d, 108)]} width={19} color={INK.body} opacity={0.42} />;
+          const k = 0.156;
           return (
             <>
-              {finger(deg)}
-              {finger(deg + 32)}
+              <g transform={`translate(${G.x} ${G.y}) rotate(${90 - deg - 14})`}>
+                <Pic src={handV} x={-275 * k} y={-806 * k} w={580 * k} ratio={580 / 1229} opacity={0.9} />
+              </g>
               <L pts={[p(at(lesson.balls[0].x, lesson.balls[0].y)), G]} color={INK.cue} />
               <L pts={[G, polar(G, deg, 190)]} dash="6 4" />
               <L pts={trim(g.paths['12'], 22).map(p)} color={INK.object} arrow width={1.8} />
@@ -465,7 +467,7 @@ export function ThirtyRule() {
               <B p={p(at(ob.x, ob.y))} r={r} id="12" />
               <B p={G} r={r} />
               <T x={polar(G, deg + 15, 146).x} y={polar(G, deg + 15, 146).y} bold>30°</T>
-              <T x={336} y={G.y - 8} anchor="end">Cue ball’s line</T>
+              <T x={336} y={G.y + 10} anchor="end">Cue ball’s line</T>
               <T x={270} y={76} anchor="end" color={INK.good}>Rolling cue ball</T>
               <T x={12} y={G.y - 78} anchor="start">{['Two fingers', 'over the', 'ghost ball']}</T>
               <L pts={[at(82, G.y - 62), at(G.x + 26, G.y - 22)]} color={INK.text} width={1.1} />

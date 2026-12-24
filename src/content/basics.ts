@@ -35,7 +35,7 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
       {
         kind: 'figure',
         id: 'stance-side',
-        caption: 'A common stance, from the side.',
+        caption: 'A common stance. Head and body stay still; only the forearm swings.',
       },
       { kind: 'h', text: 'Getting down on the shot' },
       {
@@ -65,7 +65,7 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
       {
         kind: 'figure',
         id: 'vision-center',
-        caption: 'Try each head position and keep the one where straight shots look straight.',
+        caption: 'A player facing you, down on the shot. Try each position and keep the one where straight shots look straight.',
       },
       {
         kind: 'list',
@@ -123,6 +123,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'helps the cue travel straight.',
       },
       {
+        kind: 'figure',
+        id: 'grip-hold',
+        caption: 'The back hand of a right-handed player, seen from outside.',
+      },
+      {
         kind: 'p',
         text:
           'Hold the cue where your forearm is square to it when the tip is at the cue ball. The tip ' +
@@ -147,7 +152,7 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
       {
         kind: 'figure',
         id: 'bridge-types',
-        caption: 'The cue is the round end in the middle.',
+        caption: 'The left hand of a right-handed player, as you see it looking down.',
       },
       {
         kind: 'p',
@@ -223,7 +228,7 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
       {
         kind: 'figure',
         id: 'stroke-steps',
-        caption: 'The yellow elbow stays in one place. Only the forearm swings.',
+        caption: 'Tap each step. The elbow, marked in yellow, stays in one place and only the forearm swings.',
       },
       { kind: 'h', text: 'Do you need a pause?' },
       {
@@ -727,6 +732,11 @@ export const BASICS_ARTICLES: BasicsArticle[] = [
           'Wipe chalk marks off the cue ball when you have it in hand. A mark between two balls ' +
             'can throw a shot off line.',
         ],
+      },
+      {
+        kind: 'figure',
+        id: 'chalking',
+        caption: 'Use the hollow side of the cube, and stop when the whole tip is blue.',
       },
       {
         kind: 'figure',

@@ -1,18 +1,77 @@
 // Stance & posture, Grip & bridge, The stroke.
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Vec2 } from '../../engine/types';
-import { Arc, at, B, Cue, Felt, Fig, Ghost, INK, L, polar, Step, T, Tick } from './kit';
+import arm from '../../assets/figures/arm.webp';
+import armShort from '../../assets/figures/arm-short.webp';
+import bridgeClosed from '../../assets/figures/bridge-closed.webp';
+import bridgeOpen from '../../assets/figures/bridge-open.webp';
+import bridgeTop from '../../assets/figures/bridge-top.webp';
+import grip from '../../assets/figures/grip.webp';
+import face from '../../assets/figures/face.webp';
+import handRail from '../../assets/figures/hand-rail.webp';
+import player from '../../assets/figures/player.webp';
+import shoe from '../../assets/figures/shoe.webp';
+import stance from '../../assets/figures/stance.webp';
+import { Arc, at, B, Cue, Felt, Fig, Ghost, heading, INK, L, Note, Pic, polar, Step, T, Tick } from './kit';
 
-/** A limb: a thick rounded line. */
-function Limb({ pts, w = 13, color = INK.body }: { pts: Vec2[]; w?: number; color?: string }) {
-  return <L pts={pts} width={w} color={color} />;
+/** A shoe from above, 52 long, pointing up when `turn` is 0. */
+function Shoe({ p, turn, left }: { p: Vec2; turn: number; left?: boolean }) {
+  return (
+    <g transform={`translate(${p.x} ${p.y}) rotate(${turn}) scale(${left ? -1 : 1} 1)`}>
+      <Pic src={shoe} x={-12.3} y={-26} w={24.6} ratio={240 / 508} />
+    </g>
+  );
 }
 
-function Foot({ p, turn, color = INK.body }: { p: Vec2; turn: number; color?: string }) {
+/** The right forearm and grip hand from outside, `len` from elbow to cue. `swing` is its angle from straight down, forward positive. */
+function Arm({ elbow, swing, len }: { elbow: Vec2; swing: number; len: number }) {
+  const k = len / 1182;
   return (
-    <g transform={`translate(${p.x} ${p.y}) rotate(${turn})`} fill={color}>
-      <ellipse cx={0} cy={-9} rx={9.5} ry={14} />
-      <ellipse cx={0} cy={13} rx={7} ry={9} />
+    <g transform={`translate(${elbow.x} ${elbow.y}) rotate(${-swing})`}>
+      <Pic src={arm} x={-198 * k} y={-208 * k} w={390 * k} ratio={390 / 1500} />
+    </g>
+  );
+}
+
+/** Points on the painted side-view player, in the picture's own pixels. */
+const SIDE = {
+  elbow: at(411, 153),
+  forearm: 184,
+  v: at(1228, 351),
+  ball: at(1478, 364),
+  r: 26,
+  thumb: [at(1184, 350), at(1217, 333), at(1243, 335), at(1242, 348), at(1212, 354), at(1192, 365)],
+};
+
+/** The side-view player with the cue in both hands: it lies in the curled fingers and slides behind the bridge thumb. */
+function SidePlayer({ src, box, y, swing, id, children }: { src: string; box: { x: number; y: number; w: number; h: number }; y: number; swing: number; id: string; children?: (place: (p: Vec2) => Vec2, u: number) => ReactNode }) {
+  const u = 340 / box.w;
+  const place = (p: Vec2) => at((p.x - box.x) * u, y + (p.y - box.y) * u);
+  const elbow = place(SIDE.elbow);
+  const grip = polar(elbow, -90 + swing, SIDE.forearm * u);
+  const deg = heading(grip, place(SIDE.v));
+  const reach = place(SIDE.ball).x - SIDE.r * u - 2.5 - elbow.x;
+  const k = (SIDE.forearm * u) / 767;
+  return (
+    <>
+      <Pic src={src} y={y} ratio={box.w / box.h} />
+      <Cue tip={polar(grip, deg, reach)} deg={deg} len={reach + 22} w={18 * u} />
+      <clipPath id={id}><polygon points={SIDE.thumb.map(place).map((p) => `${p.x},${p.y}`).join(' ')} /></clipPath>
+      <g clipPath={`url(#${id})`}><Pic src={src} y={y} ratio={box.w / box.h} /></g>
+      <g transform={`translate(${elbow.x} ${elbow.y}) rotate(${-swing})`}>
+        <Pic src={armShort} x={-198 * k} y={-143 * k} w={390 * k} ratio={390 / 1020} />
+      </g>
+      {children?.(place, u)}
+    </>
+  );
+}
+
+/** The left bridge hand from above, `size` from wrist to fingertip. The V that holds the cue is at `p`; `deg` is where the fingers point. */
+function HandTop({ p, deg, size }: { p: Vec2; deg: number; size: number }) {
+  const k = size / 440;
+  return (
+    <g transform={`translate(${p.x} ${p.y}) rotate(${90 - deg})`}>
+      <Pic src={bridgeTop} x={-368 * k} y={-195 * k} w={450 * k} ratio={450 / 512} />
     </g>
   );
 }
@@ -24,15 +83,16 @@ export function StanceFeet() {
       <rect y={92} width={340} height={14} fill="#4a2f1d" />
       <L pts={[at(170, 236), at(170, 6)]} dash="6 5" color={INK.object} arrow />
       <T x={180} y={18} anchor="start">Shot line</T>
-      <Foot p={at(184, 216)} turn={38} />
-      <Foot p={at(108, 168)} turn={-8} />
-      <Cue tip={at(170, 50)} deg={90} len={170} w={8} />
-      <B p={at(170, 38)} r={10} />
-      <circle cx={170} cy={80} r={8} fill={INK.body} />
-      <T x={184} y={84} anchor="start" size={11.5} color={INK.text}>Bridge hand</T>
+      <Shoe p={at(186, 214)} turn={38} />
+      <Shoe p={at(112, 168)} turn={-8} left />
+      <HandTop p={at(170, 84)} deg={90} size={42} />
+      <Cue tip={at(170, 50)} deg={90} len={170} w={6} />
+      <B p={at(170, 38)} r={9} />
+      <T x={196} y={84} anchor="start">Bridge hand</T>
       <circle cx={170} cy={196} r={7.5} fill="#e3e7ea" />
+      <T x={158} y={214} anchor="end">Grip hand</T>
       <T x={212} y={212} anchor="start" size={12}>{['Back foot', 'on or near the line']}</T>
-      <T x={14} y={140} anchor="start" size={12}>{['Front foot', 'forward and', 'out to the side']}</T>
+      <T x={2} y={150} anchor="start" size={12}>{['Front foot', 'forward and', 'out to the side']}</T>
       <L pts={[at(142, 244), at(108, 244)]} color={INK.dim} width={1.4} arrow />
       <L pts={[at(142, 244), at(182, 244)]} color={INK.dim} width={1.4} arrow />
       <T x={192} y={248} anchor="start" size={11.5} color={INK.dim}>shoulder-width apart</T>
@@ -42,58 +102,39 @@ export function StanceFeet() {
 
 export function StanceSide() {
   return (
-    <Fig h={232} label="From the side: chin low over the cue, forearm hanging straight down, bridge hand on the cloth, cue nearly level">
-      <rect y={214} width={340} height={18} fill={INK.floor} />
-      <rect x={192} y={138} width={148} height={8} fill={INK.felt} />
-      <rect x={192} y={133} width={13} height={15} rx={2} fill="#5d3c25" />
-      <rect x={198} y={146} width={142} height={16} fill="#4a2f1d" />
-      <rect x={228} y={162} width={16} height={52} fill="#4a2f1d" />
-      <Limb pts={[at(166, 108), at(222, 130), at(250, 134)]} w={9} color={INK.far} />
-      <Limb pts={[at(108, 132), at(138, 166), at(142, 208)]} w={14} color={INK.far} />
-      <Limb pts={[at(142, 209), at(158, 209)]} w={9} color={INK.far} />
-      <Limb pts={[at(104, 132), at(92, 170), at(84, 208)]} w={15} />
-      <Limb pts={[at(84, 209), at(102, 209)]} w={9} />
-      <Limb pts={[at(106, 130), at(130, 112), at(160, 105)]} w={23} />
-      <circle cx={194} cy={99} r={15} fill={INK.body} />
-      <Limb pts={[at(170, 105), at(184, 102)]} w={11} />
-      <Cue tip={at(272, 129)} deg={-2} len={166} w={6} />
-      <Limb pts={[at(160, 105), at(132, 92), at(132, 124)]} w={9} color="#e3e7ea" />
-      <circle cx={132} cy={125} r={6} fill="#e3e7ea" />
-      <circle cx={252} cy={133} r={5.5} fill={INK.body} />
-      <B p={at(280, 132)} r={6} />
-      <L pts={[at(132, 40), at(132, 82)]} color={INK.dim} width={1.2} />
-      <T x={132} y={22}>{['Forearm hangs', 'straight down']}</T>
-      <L pts={[at(222, 66), at(205, 88)]} color={INK.dim} width={1.2} />
-      <T x={206} y={60} anchor="start">Chin low, over the cue</T>
-      <L pts={[at(262, 104), at(254, 126)]} color={INK.dim} width={1.2} />
-      <T x={236} y={98} anchor="start">Hand on the cloth</T>
-      <T x={12} y={96} anchor="start">{['Head and', 'body still']}</T>
-      <T x={8} y={160} anchor="start">{['Cue nearly', 'level']}</T>
-      <L pts={[at(52, 146), at(106, 126)]} color={INK.dim} width={1.2} />
+    <Fig h={276} label="A player from the side: chin low over the cue, forearm hanging straight down, bridge hand on the cloth, cue nearly level, back leg straight and front leg slightly bent">
+      <SidePlayer id="stance-thumb" src={stance} box={{ x: 30, y: 80, w: 1506, h: 920 }} y={46} swing={0}>
+        {(place, u) => <B p={place(SIDE.ball)} r={SIDE.r * u} />}
+      </SidePlayer>
+      <L pts={[at(86, 60), at(86, 100)]} dash="5 4" color={INK.object} width={2.4} />
+      <Note x={80} y={14} from={at(80, 34)} to={at(82, 50)}>{['Forearm hangs', 'straight down']}</Note>
+      <Note x={232} y={34} from={at(248, 40)} to={at(195, 101)}>Chin low, over the cue</Note>
+      <Note x={336} y={74} anchor="end" from={at(296, 80)} to={at(289, 114)}>Hand on the cloth</Note>
+      <T x={164} y={134}>Cue nearly level</T>
+      <T x={4} y={270} anchor="start">Back leg straight</T>
+      <T x={118} y={270} anchor="start">Front leg slightly bent</T>
     </Fig>
   );
 }
 
 export function VisionCenter() {
   const heads: [number, number, string[]][] = [
-    [58, -11, ['Cue under', 'the left eye']],
+    [58, -14.4, ['Cue under', 'the right eye']],
     [170, 0, ['Cue between', 'the eyes']],
-    [282, 11, ['Cue under', 'the right eye']],
+    [282, 14.4, ['Cue under', 'the left eye']],
   ];
   return (
-    <Fig h={176} label="Three head positions seen from above, with the cue under the left eye, between the eyes, and under the right eye">
+    <Fig h={186} label="A player's face seen from the front, three times, with the cue under the right eye, between the eyes, and under the left eye">
       {heads.map(([x, shift, words]) => (
         <g key={x}>
-          <L pts={[at(x + shift, 118), at(x + shift, 8)]} dash="5 4" color={INK.object} />
-          <Cue tip={at(x + shift, 34)} deg={90} len={88} w={7} />
-          <ellipse cx={x} cy={82} rx={26} ry={30} fill={INK.body} opacity={0.82} />
-          <path d={`M${x - 4} 54L${x} 46L${x + 4} 54Z`} fill={INK.body} />
-          <circle cx={x - 11} cy={61} r={4.5} fill="#161616" />
-          <circle cx={x + 11} cy={61} r={4.5} fill="#161616" />
-          <T x={x} y={138}>{words}</T>
+          <Pic src={face} x={x - 42.4} w={84} ratio={420 / 575} />
+          <L pts={[at(x + shift, 20), at(x + shift, 122)]} dash="5 4" color={INK.object} width={2.2} />
+          <circle cx={x + shift} cy={131} r={9} fill={INK.wood} />
+          <circle cx={x + shift} cy={131} r={7} fill="#f0ead8" />
+          <circle cx={x + shift} cy={131} r={5.6} fill={INK.tip} />
+          <T x={x} y={160}>{words}</T>
         </g>
       ))}
-      <T x={170} y={172} size={11.5} color={INK.dim}>Seen from above. Any of the three can be right for you.</T>
     </Fig>
   );
 }
@@ -135,27 +176,25 @@ export function GripAngle() {
     ['Too far back', -24, 'tip moving up', 'up'],
   ];
   return (
-    <Fig h={276} label="Side view at the hit: with the forearm square to the cue the tip moves straight; held too far forward it moves down, too far back it moves up">
+    <Fig h={330} label="Side view at the hit: with the forearm square to the cue the tip moves straight; held too far forward it moves down, too far back it moves up">
       {rows.map(([name, lean, words, way], i) => {
-        const y = 14 + i * 92;
-        const elbow = at(74, y + 4);
-        const hand = polar(elbow, -90 + lean, 50);
-        const tip = at(262, y + 52);
+        const y = 12 + i * 110;
+        const elbow = at(66, y + 4);
+        const hand = polar(elbow, -90 + lean, 74);
+        const tip = at(262, y + 76);
         const deg = Math.atan2(hand.y - tip.y, tip.x - hand.x) * (180 / Math.PI);
         const good = lean === 0;
-        const end = at(318, y + 52 + (way === 'down' ? 16 : way === 'up' ? -16 : 0));
+        const end = at(318, y + 76 + (way === 'down' ? 16 : way === 'up' ? -16 : 0));
         return (
           <g key={name}>
-            <Cue tip={tip} deg={deg} len={tip.x - hand.x + 26} w={7} />
-            <Limb pts={[elbow, hand]} w={10} />
-            <circle cx={elbow.x} cy={elbow.y} r={7} fill={INK.far} />
-            <circle cx={hand.x} cy={hand.y} r={7.5} fill={INK.body} />
-            <B p={at(273, y + 54)} r={11} opacity={0.55} />
-            <L pts={[at(266, y + 52), end]} arrow color={good ? INK.good : INK.bad} width={2.6} />
-            <T x={118} y={y + 22} anchor="start" bold color={good ? INK.good : INK.text}>{name}</T>
-            <T x={336} y={y + 22} anchor="end" color={INK.text}>{words}</T>
-            {good && <Arc p={hand} r={15} from={0} to={90} color={INK.good} />}
-            {good && <T x={102} y={y + 42} anchor="start" size={11.5} color={INK.good}>90°</T>}
+            <Cue tip={tip} deg={deg} len={250} w={8} />
+            <Arm elbow={elbow} swing={lean} len={74} />
+            <B p={at(273, y + 78)} r={11} opacity={0.55} />
+            <L pts={[at(266, y + 76), end]} arrow color={good ? INK.good : INK.bad} width={2.6} />
+            <T x={122} y={y + 30} anchor="start" bold color={good ? INK.good : INK.text}>{name}</T>
+            <T x={122} y={y + 47} anchor="start" color={INK.text}>{words}</T>
+            {good && <Arc p={hand} r={24} from={0} to={90} color={INK.good} />}
+            {good && <T x={92} y={y + 57} anchor="start" size={11.5} color={INK.good}>90°</T>}
           </g>
         );
       })}
@@ -163,135 +202,152 @@ export function GripAngle() {
   );
 }
 
-function Panel({ x, title, children }: { x: number; title: string; children: ReactNode }) {
+export function GripHold() {
   return (
-    <g transform={`translate(${x} 0)`}>
-      <T x={80} y={14} bold>{title}</T>
-      {children}
-    </g>
+    <Fig h={262} label="The grip hand from outside: the arm hangs straight down, and the cue lies across the finger joints with all four fingers curled loosely under it">
+      <Pic src={grip} ratio={1254 / 909} />
+      <Note x={194} y={40} anchor="start" from={at(190, 36)} to={at(170, 36)}>Arm hangs down</Note>
+      <Note x={206} y={86} anchor="start" from={at(203, 82)} to={at(174, 80)}>Wrist loose, not bent</Note>
+      <Note x={206} y={240} anchor="start" from={at(203, 236)} to={at(192, 224)}>Fingers curl under it</Note>
+      <T x={206} y={172} anchor="start">Cue lies in the fingers</T>
+    </Fig>
   );
 }
 
 export function BridgeTypes() {
-  const cue = (y: number) => (
-    <g>
-      <circle cx={80} cy={y} r={13} fill={INK.wood} />
-      <circle cx={80} cy={y} r={10} fill={INK.tip} />
-    </g>
-  );
-  const skin = { fill: INK.body, stroke: '#6d757b', strokeWidth: 1.6, strokeLinejoin: 'round' as const };
   return (
-    <Fig h={164} label="Two bridges seen from the cue ball: in the open bridge the cue rests in a V, in the closed bridge a finger loops over it">
-      <Panel x={0} title="Open bridge">
-        <rect x={0} y={118} width={160} height={8} rx={2} fill={INK.felt} />
-        <path d="M22 118C24 92 38 74 54 62C62 56 68 60 70 68L80 86L92 66C96 56 106 56 110 64C124 78 136 96 138 118Z" {...skin} />
-        <path d="M44 118L48 100M66 118L67 102M94 118L92 102M116 118L111 100" stroke="#6d757b" strokeWidth={1.6} />
-        {cue(66)}
-        <T x={36} y={54} size={11.5}>knuckle</T>
-        <T x={124} y={52} size={11.5}>thumb</T>
-        <T x={80} y={146}>Cue slides in the V</T>
-      </Panel>
-      <Panel x={180} title="Closed bridge">
-        <rect x={0} y={118} width={160} height={8} rx={2} fill={INK.felt} />
-        <path d="M22 118C26 94 40 82 58 80L104 80C124 82 136 98 138 118Z" {...skin} />
-        <path d="M44 118L48 100M66 118L67 102M94 118L92 102M116 118L111 100" stroke="#6d757b" strokeWidth={1.6} />
-        <circle cx={80} cy={64} r={20} fill="none" stroke="#6d757b" strokeWidth={15} />
-        <circle cx={80} cy={64} r={20} fill="none" stroke={INK.body} strokeWidth={12} />
-        {cue(64)}
-        <T x={80} y={146}>Finger loops over it</T>
-      </Panel>
-      <T x={170} y={162} size={11.5} color={INK.dim}>Seen from the cue ball</T>
+    <Fig h={488} label="Your own left hand from above. Open bridge: the cue lies in the V between the thumb and the first knuckle, with four fingers spread on the cloth. Closed bridge: the first finger loops over the cue and meets the thumb, with three fingers on the cloth">
+      <T x={0} y={14} anchor="start" size={13} bold>Open bridge</T>
+      <Pic src={bridgeOpen} y={22} ratio={840 / 540} />
+      <T x={4} y={52} anchor="start">{['Four fingers', 'spread on the cloth']}</T>
+      <Note x={214} y={98} anchor="start" from={at(212, 100)} to={at(190, 116)}>Thumb up beside it</Note>
+      <Note x={206} y={186} anchor="start" from={at(202, 180)} to={at(163, 148)}>{['Cue lies in the V', 'between thumb', 'and knuckle']}</Note>
+      <T x={0} y={264} anchor="start" size={13} bold>Closed bridge</T>
+      <Pic src={bridgeClosed} y={272} ratio={840 / 540} />
+      <T x={4} y={302} anchor="start">{['Three fingers', 'on the cloth']}</T>
+      <Note x={214} y={338} anchor="start" from={at(210, 340)} to={at(184, 362)}>{['First finger loops', 'over the cue']}</Note>
+      <Note x={214} y={440} anchor="start" from={at(212, 434)} to={at(196, 424)}>and meets the thumb</Note>
     </Fig>
   );
 }
 
 export function RailBridge() {
+  const inch = 26;
+  const cloth = 416;
+  const r = 1.125 * inch;
+  const up = (h: number) => cloth - h * inch;
+  const tip = at(298 - r * 0.86, up(1.72));
   return (
-    <Fig h={176} label="Side view near a rail: the cue lies on top of the rail, so it can only reach the upper part of the cue ball">
-      <rect y={140} width={340} height={10} fill={INK.felt} />
-      <path d="M0 78H128L150 88V104L132 140H0Z" fill="#4a2f1d" />
-      <path d="M112 78H128L150 88V104L132 140H112Z" fill="#256b44" />
-      <clipPath id="rail-low"><rect x={150} y={91} width={130} height={60} /></clipPath>
-      <B p={at(214, 98)} r={42} />
-      <circle cx={214} cy={98} r={42} fill={INK.bad} opacity={0.42} clipPath="url(#rail-low)" />
-      <Cue tip={at(176, 76)} deg={-3} len={190} w={17} />
-      <path d="M44 78C46 56 62 50 82 54L112 62C120 66 120 76 112 78Z" fill={INK.body} opacity={0.93} />
-      <T x={78} y={42}>Hand on the rail</T>
-      <T x={264} y={64} anchor="start" color={INK.good}>{['Can reach', 'up here']}</T>
-      <T x={264} y={112} anchor="start" color={INK.bad}>{['Rail is in', 'the way']}</T>
-      <T x={56} y={170} size={11.5} color={INK.dim}>Rail, cut through</T>
+    <Fig h={456} label="Top: your left hand flat on the rail with the first finger hooked over the cue. Bottom: from the side, the rail holds the cue so high that the tip can only reach the upper part of the cue ball">
+      <T x={0} y={14} anchor="start" size={13} bold>From above</T>
+      <Pic src={handRail} y={22} ratio={840 / 600} />
+      <Note x={214} y={132} anchor="start" from={at(210, 128)} to={at(180, 122)}>{['First finger', 'over the cue']}</Note>
+      <Note x={226} y={196} anchor="start" from={at(222, 192)} to={at(200, 186)}>Thumb beside it</Note>
+      <T x={336} y={248} anchor="end">Hand flat on the rail</T>
+      <T x={0} y={292} anchor="start" size={13} bold>From the side</T>
+      <rect y={cloth} width={340} height={10} fill={INK.felt} />
+      <path d={`M0 ${up(1.7)}H214V${cloth}H0Z`} fill="#5d3c25" />
+      <path d={`M210 ${up(1.7)}H222L262 ${up(1.52)}V${up(1.3)}L236 ${cloth}H210Z`} fill="#256b44" />
+      <clipPath id="rail-low"><rect x={260} y={up(1.45)} width={80} height={60} /></clipPath>
+      <B p={at(298, cloth - r)} r={r} />
+      <circle cx={298} cy={cloth - r} r={r} fill={INK.bad} opacity={0.45} clipPath="url(#rail-low)" />
+      <Cue tip={tip} deg={-3} len={272} w={0.5 * inch} />
+      <T x={338} y={336} anchor="end" color={INK.good}>Tip can reach here</T>
+      <T x={338} y={444} anchor="end" color={INK.bad}>Rail blocks the low part</T>
+      <T x={4} y={444} anchor="start" size={11.5} color={INK.dim}>Rail, cut through</T>
     </Fig>
   );
 }
 
 export function BridgeLength() {
   const row = (y: number, len: number, name: string, words: string) => {
-    const ball = at(270, y);
-    const hand = at(270 - 24 - len, y);
-    const tip = polar(hand, 7, len + 2);
+    const ball = at(290, y);
+    const hand = at(290 - 14 - len, y);
+    const tip = polar(hand, 5, len + 1);
     return (
       <g key={name}>
-        <L pts={[at(20, y), at(332, y)]} dash="5 4" color={INK.dim} width={1.2} />
-        <B p={ball} r={24} />
-        <Cue tip={tip} deg={7} len={len + 80} w={7} />
-        <circle cx={hand.x} cy={hand.y} r={9} fill={INK.body} />
-        <circle cx={tip.x + 2} cy={tip.y} r={4} fill={INK.bad} />
-        <L pts={[at(306, y), at(306, tip.y)]} color={INK.bad} width={3} />
-        <T x={0} y={y - 30} anchor="start" bold>{name}</T>
-        <T x={0} y={y + 40} anchor="start">{words}</T>
+        <HandTop p={hand} deg={5} size={74} />
+        <L pts={[at(0, y), at(336, y)]} dash="5 4" color={INK.text} width={1.2} opacity={0.6} />
+        <B p={ball} r={14} />
+        <Cue tip={tip} deg={5} len={Math.min(len + 160, hand.x + len)} w={6.5} />
+        <circle cx={tip.x} cy={tip.y} r={3.4} fill={INK.bad} />
+        <L pts={[at(316, y), at(316, tip.y)]} color={INK.bad} width={3.4} />
+        <T x={0} y={y - 54} anchor="start" size={13} bold>{name}</T>
+        <T x={336} y={y + 40} anchor="end">{words}</T>
       </g>
     );
   };
   return (
-    <Fig h={214} label="From above: the same small twist of the cue moves the tip a little with a short bridge and more with a long bridge">
-      {row(48, 52, 'Short bridge', 'Small miss at the ball')}
-      {row(158, 128, 'Long bridge', 'Same twist, bigger miss')}
+    <Fig h={262} label="From above: the same small twist of the cue moves the tip a little with a short bridge and more with a long bridge">
+      {row(68, 69, 'Short bridge', 'Small miss')}
+      {row(204, 139, 'Long bridge', 'Same twist, bigger miss')}
     </Fig>
   );
 }
 
-const ARM = 44;
+/** Where a stroke is at each moment: the forearm's angle from straight down, forward positive, and how long it takes to get there. */
+const MOMENTS: { name: string; swing: number; ms: number; words: string }[] = [
+  { name: 'Set', swing: -4, ms: 400, words: 'Tip close to the ball. Check your aim.' },
+  { name: 'Back', swing: -27, ms: 1100, words: 'Slow and smooth.' },
+  { name: 'Through', swing: 0, ms: 380, words: 'Pick up speed into the ball.' },
+  { name: 'Finish', swing: 20, ms: 260, words: 'Let the cue run on, then hold still.' },
+];
 
-/** One moment of a pendulum stroke. `swing` is the forearm's angle from straight down; forward is positive. */
-function Swing({ x, y, k, name, swing, words, after }: { x: number; y: number; k: number; name: string; swing: number; words: string; after?: boolean }) {
-  const elbow = at(x + 52, y + 34);
-  const hand = polar(elbow, -90 + swing, ARM);
-  const bridge = at(x + 98, y + 78);
-  const lean = Math.atan2(hand.y - bridge.y, bridge.x - hand.x) * (180 / Math.PI);
-  const tip = polar(hand, lean, 74);
-  return (
-    <g>
-      <rect x={x} y={y} width={164} height={122} rx={8} fill={INK.floor} />
-      <rect x={x + 80} y={y + 86} width={84} height={5} fill={INK.felt} />
-      <Limb pts={[at(x + 88, y + 26), elbow]} w={10} color={INK.far} />
-      <Cue tip={tip} deg={lean} len={92} w={5} />
-      <Limb pts={[elbow, hand]} w={8} />
-      <circle cx={elbow.x} cy={elbow.y} r={5.5} fill={INK.object} />
-      <circle cx={hand.x} cy={hand.y} r={5.5} fill={INK.body} />
-      <circle cx={bridge.x} cy={bridge.y + 3} r={4.5} fill={INK.body} />
-      {after ? (
-        <>
-          <Ghost p={at(x + 134, y + 78)} r={7} />
-          <L pts={[at(x + 146, y + 66), at(x + 162, y + 66)]} arrow color={INK.cue} />
-        </>
-      ) : (
-        <B p={at(x + 134, y + 78)} r={7} />
-      )}
-      <Step p={at(x + 13, y + 13)} k={k} />
-      <T x={x + 27} y={y + 17} anchor="start" bold>{name}</T>
-      <T x={x + 82} y={y + 111} size={11.5}>{words}</T>
-    </g>
-  );
+/** Moves a number to `to` over `ms`, or at once for people who ask for less motion. */
+function useGlide(to: number, ms: number): number {
+  const [value, setValue] = useState(to);
+  const now = useRef(to);
+  useEffect(() => {
+    const from = now.current;
+    if (from === to) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
+    let start = 0;
+    const step = (t: number) => {
+      start ||= t;
+      const f = still ? 1 : Math.min(1, (t - start) / ms);
+      now.current = from + (to - from) * f * f * (3 - 2 * f);
+      setValue(now.current);
+      if (f < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [to, ms]);
+  return value;
 }
 
+/** Step through a pendulum stroke. The elbow and the bridge stay put, and the cue slides through the bridge. */
 export function StrokeSteps() {
+  const [k, setK] = useState(0);
+  const moment = MOMENTS[k];
+  const swing = useGlide(moment.swing, moment.ms);
+  const gone = swing > 0.5;
   return (
-    <Fig h={256} label="Four moments of the swing: set with the tip close to the ball, back slowly, through while speeding up, finish and hold still">
-      <Swing x={0} y={0} k={1} name="Set" swing={-3} words="Tip close, check aim" />
-      <Swing x={176} y={0} k={2} name="Back" swing={-27} words="Slow and smooth" />
-      <Swing x={0} y={132} k={3} name="Through" swing={0} words="Picking up speed" />
-      <Swing x={176} y={132} k={4} name="Finish" swing={20} words="Run through, then hold" after />
-    </Fig>
+    <div className="fig-try">
+      <Fig h={172} label={`${moment.name}: ${moment.words}`}>
+        <SidePlayer id="stroke-thumb" src={player} box={{ x: 150, y: 80, w: 1386, h: 480 }} y={22} swing={swing}>
+          {(place, u) => {
+            const ball = place(SIDE.ball);
+            const elbow = place(SIDE.elbow);
+            return (
+              <>
+                <circle cx={elbow.x} cy={elbow.y} r={4.5} fill={INK.object} />
+                {gone ? <Ghost p={ball} r={SIDE.r * u} /> : <B p={ball} r={SIDE.r * u} />}
+                {gone && <L pts={[at(ball.x - 6, 72), at(338, 72)]} arrow color={INK.cue} />}
+              </>
+            );
+          }}
+        </SidePlayer>
+        <T x={170} y={162} size={13} bold>{moment.words}</T>
+      </Fig>
+      <div className="fig-picks" role="group" aria-label="Moment of the swing">
+        {MOMENTS.map((m, i) => (
+          <button key={m.name} type="button" className="btn" aria-pressed={i === k} onClick={() => setK(i)}>
+            {i + 1}. {m.name}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

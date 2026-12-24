@@ -348,8 +348,15 @@ survive a 320px-wide screen and a fingertip. Breakpoints live in
   `src/ui/figures/index.ts` maps the id to an inline SVG component. Blue is the cue ball's path and
   yellow the object ball's. The follow, draw, stop, tangent-line, 30°, speed, scratch, rebound and
   english-throw diagrams take their paths or angles from the engine; the rest are drawn by hand or
-  from a formula, and an angle too small to see is enlarged and labelled as such. The cut and
-  cloth diagrams are interactive. Labels show at 11px or more on a 375px phone.
+  from a formula, and an angle too small to see is enlarged and labelled as such. Close-up hands
+  are realistic pictures, the bridges as the player sees their own hand; whole people and shoes are
+  painted. All of them are in `src/assets/figures/`, generated with Codex image generation, show a
+  right-handed player, and sit inside the SVG, which draws every label, angle and measured distance
+  itself. A hand has four fingers and one thumb, in natural proportion, is never stretched to fit,
+  and holds the cue the way the text beside it says. The cut, cloth and stroke diagrams are
+  interactive. Labels show at 11px or more on a 375px phone.
+- **Article photos**: `src/ui/basicsMedia.ts` gives an article a photo only where it shows something
+  the drawings do not, with its license credit under it.
 - **Section pager**: `src/ui/SectionPager.tsx` in the header steps through the pages of the section
   on screen — the articles under The Basics, or the shots sharing the current shot's category —
   without opening the library. Paging stays inside the section; the counter and the disabled arrows
