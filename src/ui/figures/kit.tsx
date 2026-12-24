@@ -38,6 +38,21 @@ export function Fig({ h, label, children }: { h: number; label: string; children
   );
 }
 
+/** A painted picture inside a drawing. Its height follows from the file's own shape, `ratio` being width over height. */
+export function Pic({ src, x = 0, y = 0, w = W, ratio, opacity }: { src: string; x?: number; y?: number; w?: number; ratio: number; opacity?: number }) {
+  return <image href={src} x={x} y={y} width={w} height={n(w / ratio)} opacity={opacity} />;
+}
+
+/** A label with a thin line to the thing it names. */
+export function Note({ from, to, children, ...text }: { from: Vec2; to: Vec2 } & TextProps) {
+  return (
+    <>
+      <L pts={[from, to]} color={INK.dim} width={1.2} />
+      <T {...text}>{children}</T>
+    </>
+  );
+}
+
 interface TextProps {
   x: number;
   y: number;

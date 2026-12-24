@@ -1,6 +1,9 @@
 // Equipment & chalk, Etiquette & rules basics.
 import type { Vec2 } from '../../engine/types';
-import { at, B, Cue, Felt, Fig, Ghost, INK, L, polar, Step, T, Tick } from './kit';
+import chalk from '../../assets/figures/chalk.webp';
+import person from '../../assets/figures/person.webp';
+import shooter from '../../assets/figures/shooter.webp';
+import { at, B, Cue, Felt, Fig, Ghost, INK, L, Note, Pic, polar, Step, T, Tick } from './kit';
 
 /** A cue tip from the side, `half` wide each way. The dome is part of a circle of radius `curve`. */
 function Tip({ x, y, curve, spread = 0 }: { x: number; y: number; curve?: number; spread?: number }) {
@@ -34,6 +37,16 @@ export function TipShapes() {
       <T x={56} y={141} color={INK.good}>good</T>
       <T x={170} y={141} color={INK.bad}>shape it</T>
       <T x={284} y={141} color={INK.bad}>trim it</T>
+    </Fig>
+  );
+}
+
+export function Chalking() {
+  return (
+    <Fig h={204} label="A hand brushes the hollow side of a chalk cube lightly across the rounded cue tip">
+      <Pic src={chalk} ratio={900 / 539} />
+      <Note x={4} y={26} anchor="start" from={at(84, 46)} to={at(124, 74)}>{['Brush lightly', 'across the tip']}</Note>
+      <T x={78} y={172} anchor="start">{['Turn the cue', 'as you go']}</T>
     </Fig>
   );
 }
@@ -269,31 +282,32 @@ export function RackNine() {
 }
 
 export function WhereToStand() {
-  const person = (p: Vec2, good: boolean) => (
-    <g>
-      <ellipse cx={p.x} cy={p.y} rx={13} ry={8} fill={INK.far} />
-      <circle cx={p.x} cy={p.y} r={6.5} fill={INK.body} />
-      <Tick p={at(p.x + 22, p.y)} good={good} />
+  const stands = (p: Vec2, turn: number) => (
+    <g transform={`translate(${p.x} ${p.y}) rotate(${turn})`}>
+      <Pic src={person} x={-17} y={-17} w={34} ratio={874 / 890} />
     </g>
   );
   return (
-    <Fig h={212} label="Stand to the side or behind the shooter. Do not stand facing them along the line of the shot">
-      <path d="M96 106L340 40V172Z" fill={INK.bad} opacity={0.2} />
-      <rect x={76} y={48} width={204} height={116} rx={5} fill="#4a2f1d" />
-      <rect x={86} y={58} width={184} height={96} fill={INK.felt} />
-      <L pts={[at(124, 106), at(262, 106)]} dash="5 4" />
-      <Cue tip={at(112, 106)} deg={0} len={84} w={5} />
-      <ellipse cx={46} cy={112} rx={10} ry={17} fill={INK.object} />
-      <circle cx={62} cy={106} r={8} fill={INK.body} />
-      <B p={at(120, 106)} r={6} />
-      <B p={at(214, 106)} r={6} id="3" />
-      <T x={46} y={148} color={INK.object}>Shooter</T>
-      {person(at(302, 106), false)}
-      {person(at(132, 24), true)}
-      {person(at(132, 190), true)}
-      <T x={168} y={28} anchor="start">Off to the side: fine</T>
-      <T x={168} y={194} anchor="start">Off to the side: fine</T>
-      <T x={308} y={132} size={11.5} color={INK.bad}>{['In their', 'view']}</T>
+    <Fig h={252} label="Stand to the side or behind the shooter. Do not stand facing them along the line of the shot">
+      <path d="M150 126L340 62V190Z" fill={INK.bad} opacity={0.22} />
+      <rect x={90} y={62} width={204} height={128} rx={5} fill="#4a2f1d" />
+      <rect x={100} y={72} width={184} height={108} fill={INK.felt} />
+      <L pts={[at(152, 126), at(276, 126)]} dash="5 4" />
+      <g transform="translate(142 126) rotate(90)">
+        <Pic src={shooter} x={-30.3} y={0} w={45.3} ratio={490 / 1536} />
+      </g>
+      <B p={at(149, 126)} r={5.5} />
+      <B p={at(228, 126)} r={5.5} id="3" />
+      <T x={40} y={176} color={INK.object}>Shooter</T>
+      {stands(at(316, 126), -90)}
+      {stands(at(150, 32), 180)}
+      {stands(at(150, 220), 0)}
+      <Tick p={at(178, 32)} good />
+      <Tick p={at(178, 220)} good />
+      <Tick p={at(316, 100)} good={false} />
+      <T x={190} y={36} anchor="start">Off to the side: fine</T>
+      <T x={190} y={224} anchor="start">Off to the side: fine</T>
+      <T x={316} y={160} size={11.5} color={INK.bad}>{['In their', 'view']}</T>
     </Fig>
   );
 }
