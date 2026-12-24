@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { simulate } from '../src/engine/physics';
+import { BALL_R, DIAMOND_IN } from '../src/engine/constants';
+import { computeGuides, simulate } from '../src/engine/physics';
 import { buildScene, getShot, SHOTS } from '../src/engine/shots';
 import { getLadder, LADDER_TOP, LADDERS, ladderShot, ladderState, parseRuns } from '../src/practice/ladders';
 import { appendEntry, mergeEntries, parseLog, removeEntry, serializeLog, type Entry } from '../src/practice/log';
@@ -137,8 +138,24 @@ describe("today's plan", () => {
 });
 
 describe('setup in diamonds', () => {
-  it('measures from the nearest rails and names a frozen ball', () => {
-    expect(ballSetup(getShot('stop-shot')!.balls[0])).toMatch(/2\.8 .*left.*1\.9 .*bottom/);
-    expect(ballSetup(getShot('frozen-rail')!.balls[1])).toMatch(/1\.8 .*right.*frozen .*bottom/);
+  it('counts across and up, and names a ball touching the rail', () => {
+    expect(ballSetup(getShot('stop-shot')!.balls[0])).toBe('3 across, 2½ up');
+    expect(ballSetup(getShot('cut-45-side')!.balls[0])).toBe('¾ across, 3 up');
+    expect(ballSetup(getShot('frozen-rail')!.balls[1])).toBe('6 across, touching the bottom rail');
+  });
+
+  it('puts every lesson ball on a quarter diamond, so the words are exact', () => {
+    for (const { id, balls } of SHOTS) {
+      for (const { x, y } of balls) {
+        expect((x / DIAMOND_IN) * 4, id).toBeCloseTo(Math.round((x / DIAMOND_IN) * 4), 6);
+        if (y !== BALL_R) expect((y / DIAMOND_IN) * 4, id).toBeCloseTo(Math.round((y / DIAMOND_IN) * 4), 6);
+      }
+    }
+  });
+
+  it('keeps the straight lessons straight', () => {
+    for (const id of ['stop-shot', 'follow-shot', 'draw-shot']) {
+      expect(computeGuides(buildScene(getShot(id)!)).cutAngleDeg, id).toBeLessThan(1);
+    }
   });
 });

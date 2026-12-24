@@ -1,7 +1,16 @@
 // Shot library — data + teaching content.
 // Imports ONLY from ./constants.ts. No cross-imports of physics/topdown/cueview.
 
-import type { Scene, ShotDef } from './types';
+import { BALL_R, DIAMOND_IN } from './constants';
+import type { BallPos, Scene, ShotDef } from './types';
+
+/** Up the table: touching the bottom rail. */
+const RAIL = BALL_R / DIAMOND_IN;
+
+/** A ball's center in diamonds: across from the left end, up from the bottom rail. */
+function at(id: string, across: number, up: number): BallPos {
+  return { id, x: across * DIAMOND_IN, y: up * DIAMOND_IN };
+}
 
 export const SHOTS: ShotDef[] = [
   // ============================================================
@@ -27,8 +36,8 @@ export const SHOTS: ShotDef[] = [
         'center.',
     ],
     balls: [
-      { id: 'cue', x: 35.43, y: 23.58 },
-      { id: '1', x: 62, y: 14 },
+      at('cue', 3, 2.5),
+      at('1', 5, 1.5),
     ],
     aimSpec: { kind: 'pocket', ball: '1', pocket: 'BR' },
     spin: { sx: 0, sy: -0.63 },
@@ -53,8 +62,8 @@ export const SHOTS: ShotDef[] = [
         'speed.',
     ],
     balls: [
-      { id: 'cue', x: 35.43, y: 26.42 },
-      { id: '2', x: 62, y: 36 },
+      at('cue', 3, 1.5),
+      at('2', 5, 2.5),
     ],
     aimSpec: { kind: 'pocket', ball: '2', pocket: 'TR' },
     spin: { sx: 0, sy: 0.6 },
@@ -79,8 +88,8 @@ export const SHOTS: ShotDef[] = [
         'firmer.',
     ],
     balls: [
-      { id: 'cue', x: 64.57, y: 23.58 },
-      { id: '3', x: 38, y: 14 },
+      at('cue', 5, 2.5),
+      at('3', 3, 1.5),
     ],
     aimSpec: { kind: 'pocket', ball: '3', pocket: 'BL' },
     spin: { sx: 0, sy: -0.75 },
@@ -107,8 +116,8 @@ export const SHOTS: ShotDef[] = [
         'square to the 4’s path.',
     ],
     balls: [
-      { id: 'cue', x: 55.48, y: 16.64 },
-      { id: '4', x: 78, y: 30 },
+      at('cue', 4.5, 1),
+      at('4', 6, 2),
     ],
     aimSpec: { kind: 'pocket', ball: '4', pocket: 'TR' },
     spin: { sx: 0, sy: -0.45 },
@@ -131,8 +140,8 @@ export const SHOTS: ShotDef[] = [
       'Hit low enough that the cue ball slides into the 5. If it is rolling, it heads for the top-right corner, and that is a scratch.',
     ],
     balls: [
-      { id: 'cue', x: 28.85, y: 39.2 },
-      { id: '5', x: 60, y: 32 },
+      at('cue', 2.25, 3),
+      at('5', 4.75, 2.5),
     ],
     aimSpec: { kind: 'pocket', ball: '5', pocket: 'BR' },
     spin: { sx: 0, sy: -0.55 },
@@ -156,8 +165,8 @@ export const SHOTS: ShotDef[] = [
         'rolling, it heads toward the bottom-right corner.',
     ],
     balls: [
-      { id: 'cue', x: 14.37, y: 39.33 },
-      { id: '6', x: 38, y: 40 },
+      at('cue', 0.75, 3),
+      at('6', 2.75, 3),
     ],
     aimSpec: { kind: 'pocket', ball: '6', pocket: 'TM' },
     spin: { sx: 0, sy: 0 },
@@ -179,8 +188,8 @@ export const SHOTS: ShotDef[] = [
       'Plan for the cue ball first. It is still moving fast when it reaches the top rail.',
     ],
     balls: [
-      { id: 'cue', x: 26.64, y: 19.3 },
-      { id: '7', x: 22, y: 40 },
+      at('cue', 2.5, 1.5),
+      at('7', 2, 3.25),
     ],
     aimSpec: { kind: 'pocket', ball: '7', pocket: 'TL' },
     spin: { sx: 0, sy: 0 },
@@ -212,8 +221,8 @@ export const SHOTS: ShotDef[] = [
         'squirt, and every cue has its own amount.',
     ],
     balls: [
-      { id: 'cue', x: 52, y: 34 },
-      { id: '8', x: 60, y: 22 },
+      at('cue', 4, 3),
+      at('8', 5, 1.5),
     ],
     aimSpec: { kind: 'pocket', ball: '8', pocket: 'BR' },
     spin: { sx: 0.45, sy: 0 },
@@ -239,8 +248,8 @@ export const SHOTS: ShotDef[] = [
         'pot.',
     ],
     balls: [
-      { id: 'cue', x: 52, y: 8 },
-      { id: '9', x: 70, y: 34 },
+      at('cue', 4.5, 1),
+      at('9', 6, 3),
     ],
     aimSpec: { kind: 'pocket', ball: '9', pocket: 'TR' },
     spin: { sx: 0.45, sy: 0 },
@@ -265,8 +274,8 @@ export const SHOTS: ShotDef[] = [
         'bends back.',
     ],
     balls: [
-      { id: 'cue', x: 50.82, y: 24.37 },
-      { id: '10', x: 30, y: 12 },
+      at('cue', 4.5, 2),
+      at('10', 2.75, 1),
     ],
     aimSpec: { kind: 'pocket', ball: '10', pocket: 'BL' },
     spin: { sx: 0, sy: -0.75 },
@@ -291,8 +300,8 @@ export const SHOTS: ShotDef[] = [
         'place.',
     ],
     balls: [
-      { id: 'cue', x: 48.04, y: 35.09 },
-      { id: '11', x: 74, y: 38 },
+      at('cue', 4.25, 2.75),
+      at('11', 6, 3),
     ],
     aimSpec: { kind: 'pocket', ball: '11', pocket: 'TR' },
     spin: { sx: 0, sy: 0.85 },
@@ -318,8 +327,8 @@ export const SHOTS: ShotDef[] = [
         'forward; a firmer one holds the line.',
     ],
     balls: [
-      { id: 'cue', x: 30.49, y: 13.53 },
-      { id: '12', x: 58, y: 18 },
+      at('cue', 2.75, 1.25),
+      at('12', 4.75, 1.5),
     ],
     aimSpec: { kind: 'pocket', ball: '12', pocket: 'BR' },
     spin: { sx: 0, sy: -0.43 },
@@ -341,8 +350,8 @@ export const SHOTS: ShotDef[] = [
       'Play the tangent line lesson from the same spot and mark where each cue ball goes. The space between is what your tip height controls.',
     ],
     balls: [
-      { id: 'cue', x: 30.49, y: 13.53 },
-      { id: '12', x: 58, y: 18 },
+      at('cue', 2.75, 1.25),
+      at('12', 4.75, 1.5),
     ],
     aimSpec: { kind: 'pocket', ball: '12', pocket: 'BR' },
     spin: { sx: 0, sy: 0.8 },
@@ -372,8 +381,8 @@ export const SHOTS: ShotDef[] = [
         'straighter, and a softer one wider.',
     ],
     balls: [
-      { id: 'cue', x: 35.5, y: 33.5 },
-      { id: '13', x: 35, y: 12 },
+      at('cue', 2.5, 3),
+      at('13', 2.5, 1),
     ],
     aimSpec: { kind: 'bank', ball: '13', rail: 'bottom', pocket: 'TM' },
     spin: { sx: 0, sy: 0 },
@@ -397,8 +406,8 @@ export const SHOTS: ShotDef[] = [
       'Keep your speed the same from shot to shot. A change of speed changes the angle.',
     ],
     balls: [
-      { id: 'cue', x: 42, y: 14 },
-      { id: '14', x: 60, y: 35 },
+      at('cue', 3.25, 1),
+      at('14', 4.75, 2.75),
     ],
     aimSpec: { kind: 'bank', ball: '14', rail: 'top', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
@@ -422,8 +431,8 @@ export const SHOTS: ShotDef[] = [
         'rail.',
     ],
     balls: [
-      { id: 'cue', x: 34.31, y: 39.01 },
-      { id: '15', x: 14, y: 30 },
+      at('cue', 2.5, 3.5),
+      at('15', 1, 2.75),
     ],
     aimSpec: { kind: 'bank', ball: '15', rail: 'left', pocket: 'BR' },
     spin: { sx: 0, sy: -0.7 },
@@ -447,8 +456,8 @@ export const SHOTS: ShotDef[] = [
       'Only a little spin passes to the 1, and this app’s model barely shows the change. Test it on your table: shoot the plain bank, then add left english at the same speed.',
     ],
     balls: [
-      { id: 'cue', x: 83.11, y: 36.6 },
-      { id: '1', x: 70, y: 14 },
+      at('cue', 7, 3),
+      at('1', 5.75, 1),
     ],
     aimSpec: { kind: 'bank', ball: '1', rail: 'bottom', pocket: 'TL' },
     spin: { sx: -0.5, sy: 0 },
@@ -477,8 +486,8 @@ export const SHOTS: ShotDef[] = [
         'rail.',
     ],
     balls: [
-      { id: 'cue', x: 30, y: 15 },
-      { id: '2', x: 70, y: 35 },
+      at('cue', 2, 1),
+      at('2', 5, 3),
     ],
     aimSpec: { kind: 'kick', ball: '2', rail: 'bottom' },
     spin: { sx: 0, sy: 0 },
@@ -503,8 +512,8 @@ export const SHOTS: ShotDef[] = [
       'Avoid sidespin. It changes both the start of the path and the angle off the rail.',
     ],
     balls: [
-      { id: 'cue', x: 15, y: 10 },
-      { id: '3', x: 85, y: 45 },
+      at('cue', 1.5, 0.5),
+      at('3', 7, 3.5),
     ],
     aimSpec: { kind: 'kick', ball: '3', rail: 'top' },
     spin: { sx: 0, sy: 0 },
@@ -532,9 +541,9 @@ export const SHOTS: ShotDef[] = [
         'slow shots.',
     ],
     balls: [
-      { id: 'cue', x: 36.27, y: 28.67 },
-      { id: '4', x: 60.13, y: 24.91 },
-      { id: '12', x: 80, y: 15 },
+      at('cue', 3, 2.5),
+      at('4', 5, 2),
+      at('12', 6.25, 1.25),
     ],
     aimSpec: { kind: 'combo', first: '4', second: '12', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },
@@ -559,9 +568,9 @@ export const SHOTS: ShotDef[] = [
         'square.',
     ],
     balls: [
-      { id: 'cue', x: 27.09, y: 31.85 },
-      { id: '5', x: 55, y: 30 },
-      { id: '13', x: 59.43, y: 14.46 },
+      at('cue', 2, 2.25),
+      at('5', 4.5, 2.25),
+      at('13', 5, 1),
     ],
     aimSpec: { kind: 'pocket', ball: '5', pocket: 'TR' },
     spin: { sx: 0, sy: -0.55 },
@@ -581,8 +590,8 @@ export const SHOTS: ShotDef[] = [
       'When you come in at a steep angle to the rail, inside english helps. Here that is left of center, and it carries the cue ball along the rail toward the 6.',
     ],
     balls: [
-      { id: 'cue', x: 60, y: 12 },
-      { id: '6', x: 78, y: 1.125 },
+      at('cue', 4.5, 1),
+      at('6', 6, RAIL),
     ],
     aimSpec: { kind: 'pocket', ball: '6', pocket: 'BR' },
     spin: { sx: 0, sy: 0 },

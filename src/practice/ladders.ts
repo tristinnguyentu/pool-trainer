@@ -1,4 +1,4 @@
-import { TABLE } from '../engine/constants';
+import { DIAMOND_IN, TABLE } from '../engine/constants';
 import { powerForMph } from '../engine/physics';
 import type { ShotDef, Spin, Vec2 } from '../engine/types';
 import { isRecord, parseVersioned } from './log';
@@ -6,7 +6,6 @@ import { isRecord, parseVersioned } from './log';
 export const LADDER_SHOTS = 10;
 export const LADDER_TOP = 7;
 export const LADDER_CATEGORY = 'Progressive Drills';
-export const DIAMOND_IN = TABLE.W / 8;
 
 export interface Ladder {
   id: string;
@@ -43,7 +42,7 @@ export const LADDERS: Ladder[] = [
     difficulty: 2,
     objectAt: 1,
     start: 2,
-    make: 'Pot the 1 without scratching, and the cue ball stops within half a diamond of the hit.',
+    make: 'Pot the 1 without scratching, and the cue ball stops within half a diamond (5 or 6 inches) of the hit.',
     description: `Find out how far away you can still stop the cue ball. ${RULES} ${CREDIT} ${OWN_TARGET}`,
     tips: [
       'The cue ball has to be sliding, not rolling, when it hits the 1. It starts to roll on the way, so as you move back, hit lower or firmer.',

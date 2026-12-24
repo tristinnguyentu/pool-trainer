@@ -1,9 +1,11 @@
 import { useRef } from 'react';
-import { LADDER_SHOTS, ladderState, type Ladder } from '../practice/ladders';
+import { LADDER_SHOTS, ladderShot, ladderState, type Ladder } from '../practice/ladders';
 import type { LadderEntry } from '../practice/log';
+import { inDiamonds } from '../practice/setup';
 import { BallsMoved } from './BallsMoved';
 import type { PracticeLog } from './hooks/usePracticeLog';
 import { PracticeNotice } from './PracticeNotice';
+import { SetupPicture } from './SetupPicture';
 
 interface LadderCardProps {
   ladder: Ladder;
@@ -34,7 +36,7 @@ export function LadderCard({ ladder, log, moved, onShot, onUndo, onStartAgain, o
       <div className="ladder-top">
         <div className="ladder-status" aria-live="polite" tabIndex={-1} ref={statusRef}>
           <p>{done ? 'Set finished' : `Shot ${shots + 1} of ${LADDER_SHOTS}`}</p>
-          <p className="ladder-position">{done ? `Your score: ${position}` : `Cue ball at diamond ${position}`}</p>
+          <p className="ladder-position">{done ? `Your score: ${inDiamonds(position)}` : `Cue ball at diamond ${inDiamonds(position)}`}</p>
         </div>
         <button
           type="button"
@@ -45,8 +47,10 @@ export function LadderCard({ ladder, log, moved, onShot, onUndo, onStartAgain, o
           Undo
         </button>
       </div>
+      <SetupPicture balls={ladderShot(ladder, position).balls} ladder />
       <p>
-        1 ball at diamond {ladder.objectAt}, on the line from the bottom-right pocket to the middle left diamond.
+        1 ball at diamond {inDiamonds(ladder.objectAt)}. Both balls sit on the dotted line, which runs from the
+        bottom-right pocket to the middle diamond at the left end.
       </p>
       <p>{ladder.make}</p>
       <PracticeNotice log={log} />
@@ -76,11 +80,12 @@ export function LadderCard({ ladder, log, moved, onShot, onUndo, onStartAgain, o
             Start again
           </button>
         )}
-        {last && !done && <span>Last score: {last.score}</span>}
+        {last && !done && <span>Last score: {inDiamonds(last.score)}</span>}
       </div>
       <p className="practice-help">
-        Diamonds are the marks along the rails, on a 7, 8 or 9 ft table. Count them from the right end, with the side
-        pocket as 4. Put both balls on the line, each straight across from its mark on the bottom rail. Scratching means the cue ball goes in a pocket.
+        The numbers count diamonds, the marks along the rails of any 7, 8 or 9 ft table. Stand at a long side: that is the
+        bottom rail. Count from the right corner, with the side pocket as 4. Put each ball on the line, straight up from
+        its number. Scratching means the cue ball goes in a pocket.
       </p>
     </section>
   );
